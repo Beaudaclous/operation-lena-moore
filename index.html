@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPERATION LENA MOORE — HOW IT'S GONNA BE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            notion: {
+              bg: '#161618',
+              surface: '#1f1f23',
+              hover: '#26262b',
+              border: '#2e2e34',
+              text: '#ebebef',
+              muted: '#9b9ba4',
+              subtle: '#6e6e77'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar and subtle Notion-inspired refinements */
+    body {
+      background-color: #161618;
+      color: #ebebef;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #161618;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e2e34;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #42424a;
+    }
+
+    /* Australian Coastal & St. Petersburg Dusk Banner Gradient */
+    .dusk-banner {
+      background:
+        radial-gradient(circle at 12% 20%, rgba(47, 129, 247, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(218, 91, 105, 0.26), transparent 48%),
+        radial-gradient(circle at 50% 90%, rgba(110, 64, 201, 0.24), transparent 55%),
+        linear-gradient(135deg, #161b26 0%, #1d1a29 50%, #231922 100%);
+      border-bottom: 1px solid #2e2e34;
+    }
+
+    /* Subtle grid overlay on banner */
+    .dusk-grid {
+      background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Pill styles matching prompt color spec */
+    .pill-both {
+      background-color: rgba(110, 64, 201, 0.22);
+      color: #c297ff;
+      border: 1px solid rgba(163, 113, 247, 0.35);
+    }
+    .pill-lena {
+      background-color: rgba(218, 91, 105, 0.20);
+      color: #ff9ba3;
+      border: 1px solid rgba(255, 139, 148, 0.35);
+    }
+    .pill-beau {
+      background-color: rgba(47, 129, 247, 0.20);
+      color: #79c0ff;
+      border: 1px solid rgba(121, 192, 255, 0.35);
+    }
+    .pill-complete {
+      background-color: rgba(35, 134, 54, 0.25);
+      color: #56d364;
+      border: 1px solid rgba(63, 185, 80, 0.4);
+    }
+    .pill-pending {
+      background-color: rgba(48, 54, 61, 0.55);
+      color: #9ba3ae;
+      border: 1px solid rgba(139, 148, 158, 0.28);
+    }
+
+    .subitem-checked {
+      text-decoration: line-through;
+      color: #6e6e77;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#161618] text-[#ebebef] selection:bg-[#2f81f7]/30 selection:text-white">
+
+  <!-- Shared Passcode Screen Lock Overlay -->
+  <div id="lock-screen" class="fixed inset-0 z-[100] bg-[#161618] flex items-center justify-center p-4">
+    <div class="bg-[#1f1f23] border border-[#2e2e34] rounded-2xl max-w-sm w-full p-6 sm:p-7 shadow-2xl space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-[#2f81f7]/15 border border-[#2f81f7]/35 text-[#79c0ff] flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </div>
+        <h2 class="text-lg font-extrabold tracking-tight text-white">OPERATION LENA MOORE</h2>
+        <p class="text-xs text-[#9b9ba4]">Enter shared passcode to unlock tracker &amp; notes</p>
+      </div>
+
+      <form onsubmit="event.preventDefault(); submitPasscode();" class="space-y-3.5">
+        <div class="relative">
+          <input
+            id="lock-passcode-input"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Enter passcode..."
+            oninput="clearLockError()"
+            class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-[#161618] border border-[#2e2e34] font-mono text-sm text-white placeholder-[#6e6e77] focus:outline-none focus:border-[#2f81f7] transition"
+          />
+          <button
+            type="button"
+            onclick="togglePasscodeVisibility()"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6e6e77] hover:text-white p-1 transition"
+            title="Show or hide passcode"
+          >
+            <svg id="lock-eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+          </button>
+        </div>
+
+        <p id="lock-error" class="hidden text-xs text-[#ff9ba3] font-medium text-center">
+          Incorrect passcode. Please try again.
+        </p>
+
+        <label class="flex items-center gap-2 text-xs text-[#9b9ba4] cursor-pointer select-none">
+          <input
+            id="lock-remember-checkbox"
+            type="checkbox"
+            checked
+            class="w-3.5 h-3.5 rounded border-[#3e3e46] bg-[#161618] text-[#2f81f7] focus:ring-0 focus:ring-offset-0 cursor-pointer"
+          />
+          <span>Keep unlocked on this device</span>
+        </label>
+
+        <button
+          type="submit"
+          class="w-full py-2.5 rounded-xl bg-[#2f81f7] hover:bg-[#388bfd] text-white text-xs sm:text-sm font-semibold transition shadow-lg"
+        >
+          Unlock Workspace
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-200 translate-y-2 opacity-0">
+    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#26262b] border border-[#3e3e46] shadow-2xl text-sm font-medium text-white">
+      <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-msg">Saved</span>
+    </div>
+  </div>
+
+  <!-- Top Header Banner -->
+  <header class="dusk-banner relative overflow-hidden">
+    <div class="dusk-grid absolute inset-0 pointer-events-none"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-7">
+      <!-- Top Metadata Badges -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+          <span id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[#c9d1d9]">
+            <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="sync-status-text">Connecting sync...</span>
+          </span>
+        </div>
+        <!-- View Switcher Tabs & Lock Button -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex p-1 rounded-xl bg-[#161618]/80 border border-[#2e2e34] backdrop-blur-md">
+            <button onclick="setView('combined')" id="tab-combined" class="view-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+              Combined View
+            </button>
+            <button onclick="setView('roadmap')" id="tab-roadmap" class="view-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+              Priority Roadmap
+            </button>
+            <button onclick="setView('lodgement')" id="tab-lodgement" class="view-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+              ImmiAccount Guide
+            </button>
+          </div>
+          <button
+            onclick="lockApp()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#161618]/80 hover:bg-[#26262b] border border-[#2e2e34] text-xs font-semibold text-[#9b9ba4] hover:text-white backdrop-blur-md transition"
+            title="Lock screen"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span>Lock</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Title & Subtitle -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-white leading-none">
+            OPERATION LENA MOORE
+          </h1>
+          <p class="mt-2 text-xs sm:text-sm font-semibold tracking-[0.22em] uppercase text-[#a5b4fc]">
+            HOW IT'S GONNA BE
+          </p>
+        </div>
+
+        <!-- Live Progress Dashboard Card -->
+        <div class="w-full md:w-96 bg-[#161618]/85 backdrop-blur-md border border-[#2e2e34] rounded-2xl p-4 shadow-xl">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span class="font-semibold text-[#ebebef]">Overall Roadmap Progress</span>
+            <span id="progress-label" class="font-mono font-semibold text-emerald-400">1 / 20 (5%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#26262b] rounded-full overflow-hidden border border-[#2e2e34]">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-[#2f81f7] via-[#a371f7] to-[#3fb950] rounded-full transition-all duration-500" style="width: 5%"></div>
+          </div>
+          <!-- Quick Summary Counters -->
+          <div class="grid grid-cols-4 gap-2 mt-3 pt-3 border-t border-[#2e2e34]/80 text-center">
+            <button onclick="quickFilterAssignee('All')" class="group rounded-lg py-1 hover:bg-white/5 transition">
+              <div id="stat-all" class="text-sm font-bold text-white">1/20</div>
+              <div class="text-[10px] uppercase tracking-wider text-[#9b9ba4] group-hover:text-white">All Tasks</div>
+            </button>
+            <button onclick="quickFilterAssignee('Beau')" class="group rounded-lg py-1 hover:bg-white/5 transition">
+              <div id="stat-beau" class="text-sm font-bold text-[#79c0ff]">0/6</div>
+              <div class="text-[10px] uppercase tracking-wider text-[#9b9ba4] group-hover:text-[#79c0ff]">Beau</div>
+            </button>
+            <button onclick="quickFilterAssignee('Lena')" class="group rounded-lg py-1 hover:bg-white/5 transition">
+              <div id="stat-lena" class="text-sm font-bold text-[#ff9ba3]">0/4</div>
+              <div class="text-[10px] uppercase tracking-wider text-[#9b9ba4] group-hover:text-[#ff9ba3]">Lena</div>
+            </button>
+            <button onclick="quickFilterAssignee('Both')" class="group rounded-lg py-1 hover:bg-white/5 transition">
+              <div id="stat-both" class="text-sm font-bold text-[#c297ff]">1/10</div>
+              <div class="text-[10px] uppercase tracking-wider text-[#9b9ba4] group-hover:text-[#c297ff]">Both</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-10">
+
+    <!-- ==================== SECTION 1: PRIORITY ROADMAP ==================== -->
+    <section id="section-roadmap" class="space-y-4">
+      <!-- Filter & Action Toolbar -->
+      <div class="bg-[#1f1f23] border border-[#2e2e34] rounded-2xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 shadow-lg">
+        <!-- Left Filters: Assigned + Status -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- Assignee Filter Pills -->
+          <div class="flex items-center gap-1 bg-[#161618] p-1 rounded-xl border border-[#2e2e34]">
+            <span class="text-[11px] font-medium text-[#6e6e77] px-2 hidden sm:inline">Assigned:</span>
+            <button onclick="setAssigneeFilter('All')" data-filter-assignee="All" class="assignee-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">All</button>
+            <button onclick="setAssigneeFilter('Lena')" data-filter-assignee="Lena" class="assignee-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Lena</button>
+            <button onclick="setAssigneeFilter('Beau')" data-filter-assignee="Beau" class="assignee-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Beau</button>
+            <button onclick="setAssigneeFilter('Both')" data-filter-assignee="Both" class="assignee-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Both</button>
+          </div>
+
+          <!-- Status Filter Pills -->
+          <div class="flex items-center gap-1 bg-[#161618] p-1 rounded-xl border border-[#2e2e34]">
+            <span class="text-[11px] font-medium text-[#6e6e77] px-2 hidden sm:inline">Status:</span>
+            <button onclick="setStatusFilter('All')" data-filter-status="All" class="status-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">All</button>
+            <button onclick="setStatusFilter('Pending')" data-filter-status="Pending" class="status-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Pending</button>
+            <button onclick="setStatusFilter('Complete')" data-filter-status="Complete" class="status-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Complete</button>
+          </div>
+        </div>
+
+        <!-- Right Controls: Search, Add Task, Reset -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 sm:flex-initial">
+            <svg class="w-4 h-4 text-[#6e6e77] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Search tasks, forms, dates..."
+              oninput="handleSearch(this.value)"
+              class="w-full sm:w-56 pl-9 pr-3 py-1.5 rounded-xl bg-[#161618] border border-[#2e2e34] text-xs text-[#ebebef] placeholder-[#6e6e77] focus:outline-none focus:border-[#2f81f7] transition"
+            />
+          </div>
+
+          <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2f81f7] hover:bg-[#388bfd] text-white text-xs font-semibold transition shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+            </svg>
+            + Add Task
+          </button>
+
+          <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#161618] hover:bg-[#26262b] border border-[#2e2e34] text-[#9b9ba4] hover:text-white text-xs font-medium transition" title="Restore original 20 tasks">
+            Reset Defaults
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Notion-Style Table Wrapper -->
+      <div class="bg-[#1f1f23] border border-[#2e2e34] rounded-2xl overflow-hidden shadow-xl">
+        <!-- Table Header (Desktop) -->
+        <div class="hidden md:grid md:grid-cols-12 gap-4 px-5 py-3.5 bg-[#1a1a1e] border-b border-[#2e2e34] text-xs font-semibold uppercase tracking-wider text-[#9b9ba4]">
+          <div class="col-span-3 flex items-center gap-2">
+            <span>Tasks In Order Of Priority</span>
+          </div>
+          <div class="col-span-1 text-center">Assigned</div>
+          <div class="col-span-6">Details/Updates</div>
+          <div class="col-span-1 text-center">Notes</div>
+          <div class="col-span-1 text-right">Status</div>
+        </div>
+
+        <!-- Task Rows Container -->
+        <div id="tasks-container" class="divide-y divide-[#2e2e34]">
+          <!-- Rendered dynamically by JS -->
+        </div>
+
+        <!-- Empty Filter State -->
+        <div id="empty-state" class="hidden py-14 px-4 text-center">
+          <p class="text-sm font-medium text-[#9b9ba4]">No priority tasks match your current filters.</p>
+          <button onclick="clearFilters()" class="mt-3 px-3.5 py-1.5 rounded-xl bg-[#26262b] hover:bg-[#2e2e34] text-xs font-semibold text-white transition">
+            Clear All Filters
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: IMMIACCOUNT LODGEMENT GUIDE ==================== -->
+    <section id="section-lodgement" class="space-y-5 pt-2">
+      <!-- Section Header + Live TRN Notepad -->
+      <div class="bg-[#1f1f23] border border-[#2e2e34] rounded-2xl p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#2f81f7]/15 border border-[#2f81f7]/30 text-[#79c0ff] text-[11px] font-semibold uppercase tracking-wider mb-2">
+              Lodgement Day Live Walkthrough
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              ImmiAccount Lodgement Guide (Subclass 300)
+            </h2>
+            <p class="mt-1 text-xs sm:text-sm text-[#9b9ba4]">
+              Critical check before starting: <span class="text-white font-medium">Lena and both of her children must be physically in Russia</span> at the exact moment you hit submit and pay ($17,580 AUD).
+            </p>
+          </div>
+
+          <!-- TRN Save / Copy Notepad Box -->
+          <div class="bg-[#161618] border border-[#2e2e34] rounded-2xl p-3.5 sm:p-4 w-full lg:w-[390px] shrink-0">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="trn-input" class="text-[11px] font-semibold uppercase tracking-wider text-[#c297ff]">
+                Transaction Reference Number (TRN) Vault
+              </label>
+              <span id="lodgement-progress-badge" class="text-[11px] font-mono text-[#9b9ba4]">0/15 steps</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input
+                id="trn-input"
+                type="text"
+                placeholder="Paste TRN here after payment..."
+                oninput="saveTRN(this.value)"
+                class="flex-1 px-3 py-2 rounded-xl bg-[#1f1f23] border border-[#2e2e34] font-mono text-xs sm:text-sm text-white placeholder-[#6e6e77] focus:outline-none focus:border-[#a371f7] transition"
+              />
+              <button
+                onclick="copyTRN()"
+                class="px-3 py-2 rounded-xl bg-[#6e40c9] hover:bg-[#7c4dff] text-white text-xs font-semibold transition shrink-0 flex items-center gap-1.5"
+                title="Copy TRN to clipboard"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+                Copy
+              </button>
+            </div>
+            <p class="mt-1.5 text-[11px] text-[#6e6e77]">
+              Saved automatically in your browser so you can paste it straight into Form 40SP.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Part Interactive Lodgement Cards -->
+      <div id="lodgement-container" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-6 border-t border-[#2e2e34]/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6e6e77]">
+    <div>OPERATION LENA MOORE · Subclass 300 → Subclass 820/801 Relocation & Visa Tracker</div>
+    <div>All checkboxes, status toggles & TRN notes auto-save locally in your browser.</div>
+  </footer>
+
+  <!-- ==================== ADD TASK MODAL ==================== -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-[#1f1f23] border border-[#2e2e34] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Add New Priority Task</h3>
+        <button onclick="closeAddModal()" class="text-[#9b9ba4] hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-[#9b9ba4] mb-1">Task Title</label>
+          <input id="new-task-title" type="text" placeholder="e.g., Book NAATI translator for Russian birth certificates" class="w-full px-3.5 py-2 rounded-xl bg-[#161618] border border-[#2e2e34] text-sm text-white placeholder-[#6e6e77] focus:outline-none focus:border-[#2f81f7]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#9b9ba4] mb-1">Assigned To</label>
+            <select id="new-task-assigned" class="w-full px-3 py-2 rounded-xl bg-[#161618] border border-[#2e2e34] text-sm text-white focus:outline-none focus:border-[#2f81f7]">
+              <option value="Both">Both</option>
+              <option value="Beau">Beau</option>
+              <option value="Lena">Lena</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#9b9ba4] mb-1">Priority Position (1–21)</label>
+            <input id="new-task-pos" type="number" min="1" value="21" class="w-full px-3 py-2 rounded-xl bg-[#161618] border border-[#2e2e34] text-sm text-white focus:outline-none focus:border-[#2f81f7]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#9b9ba4] mb-1">Details / Sub-Steps (one bullet per line)</label>
+          <textarea id="new-task-details" rows="4" placeholder="Enter sub-steps or notes (each new line becomes a checkable bullet)..." class="w-full px-3.5 py-2 rounded-xl bg-[#161618] border border-[#2e2e34] text-sm text-white placeholder-[#6e6e77] focus:outline-none focus:border-[#2f81f7]"></textarea>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeAddModal()" class="px-4 py-2 rounded-xl bg-[#161618] hover:bg-[#26262b] border border-[#2e2e34] text-xs font-semibold text-[#9b9ba4] hover:text-white transition">
+          Cancel
+        </button>
+        <button onclick="submitNewTask()" class="px-4 py-2 rounded-xl bg-[#2f81f7] hover:bg-[#388bfd] text-xs font-semibold text-white transition">
+          Add Task
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESET CONFIRMATION MODAL ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-[#1f1f23] border border-[#2e2e34] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <h3 class="text-base font-bold text-white">Reset to Default Roadmap?</h3>
+      <p class="text-xs sm:text-sm text-[#9b9ba4] leading-relaxed">
+        This will restore the original 20 priority tasks, clear custom sub-step checkmarks, and reset the ImmiAccount lodgement checkboxes. Your saved TRN note will be kept unless cleared manually.
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-[#161618] hover:bg-[#26262b] border border-[#2e2e34] text-xs font-semibold text-[#9b9ba4] hover:text-white transition">
+          Cancel
+        </button>
+        <button onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-[#da5b69] hover:bg-[#e06c78] text-xs font-semibold text-white transition">
+          Yes, Reset Defaults
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIXED-SIZE NOTES POPUP MODAL ==================== -->
+  <div id="notes-modal" onclick="if (event.target === this) closeNoteModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-[#1f1f23] border border-[#2e2e34] rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <span id="notes-modal-badge" class="inline-block px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/30 text-[10px] font-semibold uppercase tracking-wider text-amber-300 mb-1">
+            Notes
+          </span>
+          <h3 id="notes-modal-title" class="text-sm font-bold text-white leading-snug line-clamp-2">
+            Task Notes
+          </h3>
+        </div>
+        <button onclick="closeNoteModal()" class="text-[#9b9ba4] hover:text-white p-1 rounded-lg shrink-0" title="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <textarea
+        id="notes-modal-textarea"
+        placeholder="Write notes here... (auto-saves automatically)"
+        oninput="handleModalNoteInput(this.value)"
+        class="w-full h-48 resize-none px-3.5 py-3 rounded-xl bg-[#161618] border border-[#2e2e34] text-xs sm:text-sm text-[#ebebef] placeholder-[#56565f] leading-relaxed focus:outline-none focus:border-amber-400/60 transition"
+      ></textarea>
+
+      <div class="flex items-center justify-between pt-1">
+        <button
+          id="notes-modal-clear-btn"
+          onclick="clearModalNote()"
+          class="px-3 py-1.5 rounded-xl bg-[#161618] hover:bg-[#da5b69]/15 border border-[#2e2e34] hover:border-[#da5b69]/40 text-xs font-medium text-[#9b9ba4] hover:text-[#ff9ba3] transition"
+        >
+          Clear Note
+        </button>
+        <button
+          onclick="closeNoteModal()"
+          class="px-4 py-1.5 rounded-xl bg-[#2f81f7] hover:bg-[#388bfd] text-xs font-semibold text-white transition"
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'operation_lena_moore_state_v6';
+    const APP_PASSCODE = '0908';
+    const UNLOCK_SESSION_KEY = 'operation_lena_moore_unlocked_session';
+    const UNLOCK_REMEMBER_KEY = 'operation_lena_moore_unlocked_device';
+    const SUPABASE_URL = 'https://gddmuzdakwcfqsfhcexg.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_UA9_V_hhjF3PKmHQF88wmg_GIEWMKt_';
+    const SYNC_ROW_ID = 'operation_lena_moore_v1';
+
+    const DEFAULT_TASKS = [
+      {
+        id: 'task-1',
+        title: 'Consult with Visa specialist to ascertain best method of becoming an "Aussie"',
+        assigned: 'Both',
+        status: 'Complete',
+        notes: '',
+        subitems: [
+          {
+            id: 't1-1',
+            text: 'Visa specialist consultation completed: Subclass 300 (Prospective Marriage Visa) confirmed as the optimal offshore pathway.',
+            done: true
+          }
+        ]
+      },
+      {
+        id: 'task-2',
+        title: 'Gather Identity & Civil Documents',
+        assigned: 'Lena',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't2-1',
+            text: 'Rule: Every Russian-language document must be scanned in colour alongside an official NAATI-certified English translation.',
+            done: false
+          },
+          {
+            id: 't2-2',
+            text: 'Scan colour copies of current international passports (bio-data pages) for yourself and both children.',
+            done: false
+          },
+          {
+            id: 't2-3',
+            text: "Gather official birth certificates (showing both parents' names) for yourself and both children + NAATI English translations.",
+            done: false
+          },
+          {
+            id: 't2-4',
+            text: 'Scan your Russian internal passport (bio-data, marital status, and children pages) + NAATI translation.',
+            done: false
+          },
+          {
+            id: 't2-5',
+            text: 'Gather divorce certificate(s) and any marriage/name-change certificates linking your maiden name to your current surname + NAATI translations.',
+            done: false
+          },
+          {
+            id: 't2-6',
+            text: 'Prepare recent digital passport-style photos (45mm × 35mm, plain light background) for yourself and each child.',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-3',
+        title: 'Secure Custody & Migration Consent Paperwork for Both Children (Critical)',
+        assigned: 'Lena',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't3-1',
+            text: "Option A (Father Cooperates): Have the children's biological father complete and sign Form 1229 (Consent to grant an Australian visa to a child under the age of 18) permitting permanent migration to Australia, accompanied by a notarized/certified copy of his passport or Russian internal ID showing his signature (+ NAATI translation).",
+            done: false
+          },
+          {
+            id: 't3-2',
+            text: 'Option B (Sole Custody / Uninvolved Father): Provide a formal Russian court order explicitly authorizing permanent relocation/removal of the children from Russia (or terminating parental rights) + NAATI translation.',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-4',
+        title: 'Write Personal Relationship Statement',
+        assigned: 'Lena',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't4-1',
+            text: 'Write and sign your personal relationship statement (in English, or in Russian with a NAATI translation) aligning with the shared timeline—covering how you both met, your previous visit to Australia, your engagement, and your plans with the children in Port Macquarie.',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-5',
+        title: 'Get 1 Initial Form 888',
+        assigned: 'Lena',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't5-1',
+            text: "Have 1 close friend or relative in St. Petersburg (18+) complete Form 888 (in English, or in Russian with a NAATI translation) with a colour copy of their Russian passport/ID—stating honestly that they haven't met your partner yet, explaining how they know of your relationship, and noting they will meet during the June–August 2027 trip.",
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-6',
+        title: 'Ceremonial arrangements',
+        assigned: 'Beau',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't6-1',
+            text: 'Book an Australian Marriage Celebrant & Lodge Your NOIM: Contact a registered marriage celebrant and explain it is for a Prospective Marriage Visa (Subclass 300).',
+            done: false
+          },
+          {
+            id: 't6-2',
+            text: 'Complete and sign the Notice of Intended Marriage (NOIM)—valid for 18 months, and only your signature is required while Lena is overseas (she signs it in front of the celebrant once she arrives in Australia).',
+            done: false
+          },
+          {
+            id: 't6-3',
+            text: "Get a signed, dated letter on the celebrant's letterhead confirming the NOIM is lodged and stating your intended wedding date/range.",
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-7',
+        title: 'Gather Identity & Status Proof',
+        assigned: 'Beau',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't7-1',
+            text: 'Colour scan of your Australian passport bio-data page (or Australian birth/citizenship certificate).',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-8',
+        title: 'Prepare Financial & Sponsorship Evidence',
+        assigned: 'Beau',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't8-1',
+            text: 'Last 2 years of ATO Notices of Assessment (from myGov).',
+            done: false
+          },
+          {
+            id: 't8-2',
+            text: 'Current bank/savings statements showing funds to cover the visa fee and initial settlement.',
+            done: false
+          },
+          {
+            id: 't8-3',
+            text: 'Short statement outlining your Port Macquarie relocation plan and career transition (Disability Skill Set, Sydney Cert III & IV Fitness, NDIS/PT work) to show you can house and support Lena and children.',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-9',
+        title: 'Write Personal Relationship Statement',
+        assigned: 'Beau',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't9-1',
+            text: 'Signed 1–2 page account covering how, when, and where you met; your 2.5-week in-person visit; ongoing communication; your decision to marry; and your concrete plans for married life in Port Macquarie.',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-10',
+        title: 'Get 1 Initial Form 888',
+        assigned: 'Beau',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't10-1',
+            text: 'Ask 1 Australian friend or family member (18+) to sign Form 888 (version 08/26) and attach a colour scan of their Australian passport or birth/citizenship certificate.',
+            done: false
+          },
+          {
+            id: 't10-2',
+            text: "Because nobody on your side has met or spoken to Lena yet, ensure the statement is 100% honest—stating that they haven't met her yet due to distance, explaining how they know about the relationship through you, and noting they will meet her on her May/June 2027 visit.",
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-11',
+        title: 'Compile Sydney Trip Evidence & Shared Album',
+        assigned: 'Both',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't11-1',
+            text: 'Compile relevant documents from Sydney trip and create a shared folder to store them.',
+            done: false
+          },
+          {
+            id: 't11-2',
+            text: 'Create a shared album & transfer all photos.',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-12',
+        title: 'Before Mid-December 2026 Lodgement (Compile as Clean PDFs Under 5 MB Each)',
+        assigned: 'Both',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't12-1',
+            text: 'Proof You Have Met in Person as Adults: Flight itineraries, boarding passes, and passport entry/exit stamps from the previous 2.5-week visit to Australia.',
+            done: false
+          },
+          {
+            id: 't12-2',
+            text: 'Chronological Photo Timeline PDF (15–20 Photos Max): Arranged in date order with brief captions (date, location, and who is in each photo).',
+            done: false
+          },
+          {
+            id: 't12-3',
+            text: 'Communication History PDF: Sample screenshots of messages, calls, and video chats spaced evenly across your relationship (1–2 per month rather than hundreds of pages).',
+            done: false
+          },
+          {
+            id: 't12-4',
+            text: 'Financial & Future Settlement Proof: Any shared travel receipts, money transfers, super beneficiary nomination (if applicable), and notes/screenshots of Port Macquarie housing and school research.',
+            done: false
+          },
+          {
+            id: 't12-5',
+            text: "Optional Pre-Lodgement File Check (~$500–$900): Before paying the non-refundable $17,580 AUD fee, consider having a MARA-registered agent review your completed ImmiAccount draft and the children's custody documents.",
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-13',
+        title: 'Lodge application — Submit Linked Sponsorship & Pay the Stage 1 Fee',
+        assigned: 'Both',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't13-1',
+            text: 'Call your bank 24 hours ahead to raise your daily card/transfer limit so the single $17,580 AUD payment clears without declining.',
+            done: false
+          },
+          {
+            id: 't13-2',
+            text: 'Confirm physical offshore location in Russia on lodgement day, submit the main Subclass 300 application in ImmiAccount, and immediately lodge the linked online Sponsorship for a Partner to Migrate to Australia (Form 40SP) using the Transaction Reference Number (TRN).',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-14',
+        title: 'Apply for Russian Visa (Late April 2027): Lodge a single-entry 3-month',
+        assigned: 'Beau',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't14-1',
+            text: 'Russian Tourist or Private Visa at the Russian Visa Centre / Consulate-General in Sydney (~12+ business days processing).',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-15',
+        title: 'Complete Study',
+        assigned: 'Beau',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't15-1',
+            text: 'Cert IV in Nutrition.',
+            done: false
+          },
+          {
+            id: 't15-2',
+            text: 'Cert III & IV in Fitness (8 February – 6 May 2027).',
+            done: false
+          },
+          {
+            id: 't15-3',
+            text: 'Complete Disability Skillset theory in Russia?',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-16',
+        title: '2027 Visits — Upgrading Evidence in ImmiAccount',
+        assigned: 'Both',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't16-1',
+            text: 'Visit to Australia (Late May – Mid-June 2027, right after Russian school holidays start on 27 May): Introduce to family; save photos and joint travel receipts; upload 2 new in-person Form 888s into ImmiAccount once returned to Russia.',
+            done: false
+          },
+          {
+            id: 't16-2',
+            text: 'Visit to Russia (Mid-June – Mid-August 2027, during Russian summer school break through 31 August): Meet family; save Russian migration registration and family photos; upload 2 new in-person Form 888s from family/friends (with NAATI translations if written in Russian).',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-17',
+        title: 'Order AFP Police Check (Only When Requested)',
+        assigned: 'Beau',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't17-1',
+            text: 'Obtain a complete-disclosure Australian Federal Police certificate later when Home Affairs requests health/character checks (since they expire after 12 months).',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-18',
+        title: 'Post-Lodgement & 2027–2028 Milestones',
+        assigned: 'Both',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't18-1',
+            text: 'Follow All Tourist Visa Conditions on the May/June 2027 Visit: Stay well inside the 3-month per-entry limit and depart on time.',
+            done: false
+          },
+          {
+            id: 't18-2',
+            text: 'Do zero paid work while physically inside Australia (Condition 8101)—pause paid online tutoring and translation clients during the trip.',
+            done: false
+          },
+          {
+            id: 't18-3',
+            text: 'Do not marry during this Tourist Visa trip (save the wedding until after the Subclass 300 is granted), and ensure you are outside Australia when the Subclass 300 is later ready to be granted (due to Condition 8503).',
+            done: false
+          },
+          {
+            id: 't18-4',
+            text: 'Register Stay in Russia (June 2027): Register arrival in St. Petersburg with Russian migration authorities within 7 business days (миграционный учёт) for official government proof of living together.',
+            done: false
+          },
+          {
+            id: 't18-5',
+            text: 'Complete Medicals & Police Checks (Only When Requested): Book panel physician health exams (for yourself and both kids) and obtain Russian MVD police clearance when Home Affairs requests them (children under 16 do not need police checks).',
+            done: false
+          },
+          {
+            id: 't18-6',
+            text: 'Pack Belongings via Extra Checked Bags (Skip Sea Freight): Leave the St. Petersburg 3-bedroom apartment furnished to rent out; bring clothing and personal keepsakes in extra airline checked suitcases (using vacuum compression bags) when flying to Australia on the Subclass 300, and complete Form B534 if sending any unaccompanied boxes.',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-19',
+        title: 'After Subclass 300 Grant & Arrival in Australia - Get hitched',
+        assigned: 'Both',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't19-1',
+            text: 'Hold Your Legal Wedding in Australia within the 9–15 month Subclass 300 validity period (sign the NOIM in front of your celebrant after arriving).',
+            done: false
+          },
+          {
+            id: 't19-2',
+            text: 'Lodge the Onshore Partner Visa (Subclass 820/801) ($2,925 AUD total) immediately after the wedding—unlocking Bridging Visa A, Medicare, and the NSW public school step-parent fee exemption plus EAL/D New Arrivals English tutoring for both children.',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'task-20',
+        title: 'Commence process of prenup',
+        assigned: 'Both',
+        status: 'Pending',
+        notes: '',
+        subitems: [
+          {
+            id: 't20-1',
+            text: 'Arrange a Prenup / Binding Financial Agreement (BFA): As soon as the Subclass 300 is granted (or right after arrival in Australia, at least 6–8 weeks before your wedding), have an Australian family lawyer draft a two-way BFA (protecting pre-marriage savings/investments/super and the St. Petersburg apartment), with independent legal advice certificates for both of you.',
+            done: false
+          }
+        ]
+      }
+    ];
+
+    const LODGEMENT_SECTIONS = [
+      {
+        id: 'sec-1',
+        badge: 'Lena · Applicant',
+        badgeClass: 'pill-lena',
+        title: '1. What You Need to Do to Lodge (Main Visa Application)',
+        steps: [
+          {
+            id: 's1-1',
+            heading: 'Log Into Your ImmiAccount',
+            body: 'Create or log into your own ImmiAccount at online.immi.gov.au (you can fill out the draft pages together over screen-share, as long as you are physically in Russia when it is submitted).'
+          },
+          {
+            id: 's1-2',
+            heading: 'Start the Stage 1 Visa Form',
+            body: 'Click New application → Family → Stage 1 – Partner or Prospective Marriage Visa (300, 309/100, 820/801) and select Prospective Marriage (Subclass 300) as the visa subclass.'
+          },
+          {
+            id: 's1-3',
+            heading: 'Complete the Online Application Form',
+            body: "Enter personal details, passport numbers, family details, and 10-year address/travel history for yourself and both children as migrating dependants included on the same application. Enter your Australian sponsor's details, the intended wedding date/location from the celebrant's NOIM letter, concise summaries of your relationship history (matching your signed written statements), complete the health/character declarations, and accept the Australian Values Statement."
+          },
+          {
+            id: 's1-4',
+            heading: 'Submit & Pay at Checkout ($17,580 AUD)',
+            body: 'Submit the form and pay the fee first, then upload all supporting documents immediately afterward. At the payment screen, enter the Australian card or BPAY details to pay the single $17,580 AUD charge ($11,710 primary + $2,935 × 2 for the two children; Russian Visa/Mastercards are blocked internationally, so paying with an Australian card avoids any payment failure).'
+          },
+          {
+            id: 's1-5',
+            heading: 'Copy Your Transaction Reference Number (TRN)',
+            body: 'As soon as payment clears, ImmiAccount displays a Transaction Reference Number (TRN) on the confirmation page—save it in the vault above and send it straight to your sponsor to link the sponsorship.'
+          },
+          {
+            id: 's1-6',
+            heading: 'Upload All Supporting PDFs (Same Day)',
+            body: "Click View details → Attach documents inside your submitted application and upload all prepared colour scans and NAATI-certified English translations: passports, birth certificates, internal Russian passport pages, divorce/name-change certificates, passport headshots (for yourself and both kids), custody/migration consent (Form 1229 + notarized father ID/passport or Russian court order), your signed relationship statement, initial Form 888 + witness ID, proof of meeting in person, chronological photo timeline (15–20 photos), chat/call screenshots, and the celebrant's signed NOIM letter."
+          }
+        ]
+      },
+      {
+        id: 'sec-2',
+        badge: 'Beau · Sponsor',
+        badgeClass: 'pill-beau',
+        title: '2. What Beau Needs to Do to Lodge (Linked Sponsorship)',
+        steps: [
+          {
+            id: 's2-1',
+            heading: 'Raise Bank Card / Transfer Limit 24 Hours Ahead',
+            body: 'Call your bank the day before lodgement to temporarily raise your daily card or BPAY limit above $18,000 AUD so the single $17,580 AUD Visa Application Charge goes through without triggering a fraud block.'
+          },
+          {
+            id: 's2-2',
+            heading: 'Pay at Checkout Screen & Copy TRN',
+            body: 'Complete payment on the main application (via card with $0 surcharge, or BPAY within 3 calendar days—note that the application is only officially lodged once payment clears) and copy the TRN.'
+          },
+          {
+            id: 's2-3',
+            heading: 'Log Into Your Own ImmiAccount',
+            body: 'Log into your Australian ImmiAccount at online.immi.gov.au (keep your sponsorship in your own separate ImmiAccount rather than sharing logins).'
+          },
+          {
+            id: 's2-4',
+            heading: 'Start the Separate Partner Sponsorship Form',
+            body: 'Click New application → Family → Sponsorship for a Partner to Migrate to Australia (300, 309/100, 820/801).'
+          },
+          {
+            id: 's2-5',
+            heading: 'Link Your Form Using the TRN',
+            body: 'Enter the TRN when prompted so Home Affairs links your sponsorship directly to the Subclass 300 application. There is no additional government fee for the sponsorship form.'
+          },
+          {
+            id: 's2-6',
+            heading: 'Complete, Submit & Upload Sponsor Documents',
+            body: "Fill in your personal details, Australian citizenship details, character declarations, and sponsorship undertakings, then click Submit. Open Attach documents and upload: colour scan of your Australian passport bio-data page (or birth/citizenship certificate), your signed personal relationship statement, your initial Australian Form 888 witness statement + witness's Australian passport/birth certificate, last 2 years of ATO Notices of Assessment, current bank/savings statements, and your brief Port Macquarie housing/career plan."
+          }
+        ]
+      },
+      {
+        id: 'sec-3',
+        badge: 'Both · Post-Submit',
+        badgeClass: 'pill-both',
+        title: '3. What Happens Right After You Both Hit Submit',
+        steps: [
+          {
+            id: 's3-1',
+            heading: 'Official Acknowledgement Letters',
+            body: 'Both ImmiAccount portals will generate an Acknowledgement of Application Received letter confirming your exact lodgement date in the processing queue.'
+          },
+          {
+            id: 's3-2',
+            heading: 'Hold Off on Medicals & Police Checks',
+            body: 'Although ImmiAccount will generate a Health Assessment Portal (HAP) ID after lodgement, wait to book panel medical exams or order AFP/Russian police clearances until Home Affairs requests them later—both expire after 12 months, and waiting prevents paying for them twice during the ~14–22 month queue.'
+          },
+          {
+            id: 's3-3',
+            heading: 'Leave Both Files Ready for 2027 Updates',
+            body: 'Over 2027, log back into ImmiAccount (Attach documents) after the May/June 2027 visit to Australia and after the June–August 2027 trip to Russia to upload new in-person photos, travel records, Russian migration registration, and 4 in-person Form 888 witness statements.'
+          }
+        ]
+      }
+    ];
+
+    let state = {
+      tasks: [],
+      lodgementChecks: {},
+      sectionNotes: { 'sec-1': '', 'sec-2': '', 'sec-3': '' },
+      trn: '',
+      view: 'combined',
+      assigneeFilter: 'All',
+      statusFilter: 'All',
+      searchQuery: ''
+    };
+
+    let activeNoteTarget = null;
+    let toastTimeout = null;
+    let supabaseClient = null;
+    let syncSaveTimeout = null;
+    let lastSyncedJson = '';
+    let isApplyingRemote = false;
+
+    function cloneDefaults() {
+      return JSON.parse(JSON.stringify(DEFAULT_TASKS));
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRichText(text) {
+      const escaped = escapeHtml(text);
+      return escaped.replace(
+        /(https?:\/\/[^\s<]+)/g,
+        '<a href="$1" target="_blank" rel="noopener noreferrer" class="text-[#58a6ff] underline hover:text-[#79c0ff] break-all">$1</a>'
+      );
+    }
+
+    function showToast(message, dotClass = 'bg-emerald-400') {
+      const toast = document.getElementById('toast');
+      const dot = document.getElementById('toast-dot');
+      const msg = document.getElementById('toast-msg');
+      if (!toast || !msg) return;
+
+      msg.textContent = message;
+      if (dot) {
+        dot.className = `w-2 h-2 rounded-full ${dotClass}`;
+      }
+
+      clearTimeout(toastTimeout);
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+      });
+
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 200);
+      }, 2400);
+    }
+
+    function sanitizeTasks(rawTasks) {
+      const removedSubIds = new Set(['t1-2', 't1-3', 't1-4', 't1-5', 't1-6']);
+      return rawTasks
+        .filter((t) => t.id !== 'task-21')
+        .map((t) =>
+          t.id === 'task-1'
+            ? { ...t, subitems: (t.subitems || []).filter((s) => !removedSubIds.has(s.id)) }
+            : t
+        );
+    }
+
+    function applyPayloadData(saved) {
+      if (!saved || typeof saved !== 'object') return;
+      state.trn = typeof saved.trn === 'string' ? saved.trn : '';
+      state.lodgementChecks = saved.lodgementChecks && typeof saved.lodgementChecks === 'object' ? saved.lodgementChecks : {};
+      state.sectionNotes = Object.assign({ 'sec-1': '', 'sec-2': '', 'sec-3': '' }, saved.sectionNotes || {});
+      if (Array.isArray(saved.tasks) && saved.tasks.length > 0) {
+        state.tasks = sanitizeTasks(saved.tasks);
+      } else {
+        state.tasks = cloneDefaults();
+      }
+    }
+
+    function buildSyncPayload() {
+      return {
+        tasks: state.tasks,
+        lodgementChecks: state.lodgementChecks,
+        sectionNotes: state.sectionNotes,
+        trn: state.trn
+      };
+    }
+
+    function setSyncBadge(mode, label) {
+      const dot = document.getElementById('sync-status-dot');
+      const text = document.getElementById('sync-status-text');
+      if (!dot || !text) return;
+      text.textContent = label;
+      if (mode === 'live') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      } else if (mode === 'saving') {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-pulse';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          state.tasks = cloneDefaults();
+          return;
+        }
+        applyPayloadData(JSON.parse(raw));
+      } catch (err) {
+        state.tasks = cloneDefaults();
+      }
+    }
+
+    function saveLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSyncPayload()));
+      } catch (err) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function persistState() {
+      saveLocalOnly();
+      if (!supabaseClient || isApplyingRemote) return;
+      setSyncBadge('saving', 'Syncing...');
+      clearTimeout(syncSaveTimeout);
+      syncSaveTimeout = setTimeout(() => {
+        pushStateToCloud(false);
+      }, 350);
+    }
+
+    async function pushStateToCloud(silent = false) {
+      if (!supabaseClient) return;
+      const payload = buildSyncPayload();
+      const serialized = JSON.stringify(payload);
+      try {
+        const { error } = await supabaseClient
+          .from('app_sync')
+          .upsert(
+            {
+              id: SYNC_ROW_ID,
+              data: payload,
+              updated_at: new Date().toISOString()
+            },
+            { onConflict: 'id' }
+          );
+        if (error) throw error;
+        lastSyncedJson = serialized;
+        setSyncBadge('live', 'Live Sync');
+      } catch (err) {
+        setSyncBadge('offline', 'Offline · Local');
+        if (!silent) {
+          showToast('Saved locally (cloud sync offline)', 'bg-amber-400');
+        }
+      }
+    }
+
+    async function pullStateFromCloud(notifyOnChange = false) {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('app_sync')
+          .select('data')
+          .eq('id', SYNC_ROW_ID)
+          .maybeSingle();
+        if (error) throw error;
+
+        if (!data || !data.data || Object.keys(data.data).length === 0) {
+          await pushStateToCloud(true);
+          return;
+        }
+
+        const incomingJson = JSON.stringify(data.data);
+        if (incomingJson !== lastSyncedJson && incomingJson !== JSON.stringify(buildSyncPayload())) {
+          isApplyingRemote = true;
+          applyPayloadData(data.data);
+          saveLocalOnly();
+          lastSyncedJson = incomingJson;
+          renderAll();
+          isApplyingRemote = false;
+          if (notifyOnChange) {
+            showToast('Synced latest update');
+          }
+        } else {
+          lastSyncedJson = incomingJson;
+        }
+        setSyncBadge('live', 'Live Sync');
+      } catch (err) {
+        isApplyingRemote = false;
+        setSyncBadge('offline', 'Offline · Local');
+      }
+    }
+
+    function initCloudSync() {
+      if (!window.supabase || !SUPABASE_URL || !SUPABASE_KEY) {
+        setSyncBadge('offline', 'Local Only');
+        return;
+      }
+      try {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        pullStateFromCloud(false);
+
+        supabaseClient
+          .channel('app_sync_channel')
+          .on(
+            'postgres_changes',
+            {
+              event: '*',
+              schema: 'public',
+              table: 'app_sync',
+              filter: `id=eq.${SYNC_ROW_ID}`
+            },
+            (payload) => {
+              if (!payload.new || !payload.new.data) return;
+              const incomingJson = JSON.stringify(payload.new.data);
+              if (incomingJson === lastSyncedJson || incomingJson === JSON.stringify(buildSyncPayload())) {
+                return;
+              }
+              isApplyingRemote = true;
+              applyPayloadData(payload.new.data);
+              saveLocalOnly();
+              lastSyncedJson = incomingJson;
+              renderAll();
+              if (activeNoteTarget) {
+                const textarea = document.getElementById('notes-modal-textarea');
+                if (textarea && document.activeElement !== textarea) {
+                  if (activeNoteTarget.kind === 'task') {
+                    const t = state.tasks.find((x) => x.id === activeNoteTarget.id);
+                    textarea.value = t ? (t.notes || '') : '';
+                  } else {
+                    textarea.value = state.sectionNotes[activeNoteTarget.id] || '';
+                  }
+                }
+              }
+              isApplyingRemote = false;
+              setSyncBadge('live', 'Live Sync');
+              showToast('Synced update');
+            }
+          )
+          .subscribe();
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            pullStateFromCloud(true);
+          }
+        });
+      } catch (err) {
+        setSyncBadge('offline', 'Offline · Local');
+      }
+    }
+
+    function updateProgressUI() {
+      const total = state.tasks.length;
+      const completed = state.tasks.filter((t) => t.status === 'Complete').length;
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      const progressLabel = document.getElementById('progress-label');
+      const progressBar = document.getElementById('progress-bar');
+      if (progressLabel) progressLabel.textContent = `${completed} / ${total} (${pct}%)`;
+      if (progressBar) progressBar.style.width = `${pct}%`;
+
+      const byAssignee = (who) => {
+        const list = who === 'All' ? state.tasks : state.tasks.filter((t) => t.assigned === who);
+        const done = list.filter((t) => t.status === 'Complete').length;
+        return `${done}/${list.length}`;
+      };
+
+      const statAll = document.getElementById('stat-all');
+      const statBeau = document.getElementById('stat-beau');
+      const statLena = document.getElementById('stat-lena');
+      const statBoth = document.getElementById('stat-both');
+      if (statAll) statAll.textContent = byAssignee('All');
+      if (statBeau) statBeau.textContent = byAssignee('Beau');
+      if (statLena) statLena.textContent = byAssignee('Lena');
+      if (statBoth) statBoth.textContent = byAssignee('Both');
+
+      const totalSteps = LODGEMENT_SECTIONS.reduce((acc, s) => acc + s.steps.length, 0);
+      const checkedSteps = LODGEMENT_SECTIONS.reduce(
+        (acc, s) => acc + s.steps.filter((st) => Boolean(state.lodgementChecks[st.id])).length,
+        0
+      );
+      const badge = document.getElementById('lodgement-progress-badge');
+      if (badge) badge.textContent = `${checkedSteps}/${totalSteps} steps`;
+    }
+
+    function getAssigneePillClass(assigned) {
+      if (assigned === 'Lena') return 'pill-lena';
+      if (assigned === 'Beau') return 'pill-beau';
+      return 'pill-both';
+    }
+
+    function renderNoteButton(kind, id, noteText) {
+      const hasNote = Boolean((noteText || '').trim());
+      const btnClass = hasNote
+        ? 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/50 text-amber-200'
+        : 'bg-[#161618] hover:bg-[#26262b] border-[#2e2e34] text-[#9b9ba4] hover:text-white';
+      const dotHtml = hasNote
+        ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.9)]"></span>'
+        : '';
+      return `
+        <button
+          onclick="openNoteModal('${kind}', '${escapeHtml(id)}')"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition ${btnClass}"
+          title="${hasNote ? 'View or edit saved note' : 'Add note'}"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0 ${hasNote ? 'text-amber-300' : 'text-[#6e6e77]'}" fill="${hasNote ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+          </svg>
+          <span>Notes</span>
+          ${dotHtml}
+        </button>
+      `;
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('tasks-container');
+      const emptyState = document.getElementById('empty-state');
+      if (!container || !emptyState) return;
+
+      const query = state.searchQuery.trim().toLowerCase();
+
+      const filtered = state.tasks
+        .map((task, idx) => ({ task, priorityNum: idx + 1 }))
+        .filter(({ task }) => {
+          if (state.assigneeFilter !== 'All' && task.assigned !== state.assigneeFilter) return false;
+          if (state.statusFilter !== 'All' && task.status !== state.statusFilter) return false;
+          if (query) {
+            const inTitle = task.title.toLowerCase().includes(query);
+            const inNotes = (task.notes || '').toLowerCase().includes(query);
+            const inSubs = (task.subitems || []).some((s) => s.text.toLowerCase().includes(query));
+            if (!inTitle && !inNotes && !inSubs) return false;
+          }
+          return true;
+        });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      container.innerHTML = filtered
+        .map(({ task, priorityNum }) => {
+          const isComplete = task.status === 'Complete';
+          const statusClass = isComplete ? 'pill-complete' : 'pill-pending';
+          const assigneeClass = getAssigneePillClass(task.assigned);
+
+          const subitemsHtml = (task.subitems || [])
+            .map(
+              (sub) => `
+              <label class="flex items-start gap-2.5 group cursor-pointer select-none py-0.5">
+                <input
+                  type="checkbox"
+                  ${sub.done ? 'checked' : ''}
+                  onchange="toggleSubitem('${escapeHtml(task.id)}', '${escapeHtml(sub.id)}')"
+                  class="mt-1 w-3.5 h-3.5 rounded border-[#3e3e46] bg-[#161618] text-[#2f81f7] focus:ring-0 focus:ring-offset-0 cursor-pointer shrink-0"
+                />
+                <span class="text-xs sm:text-[13px] leading-relaxed ${
+                  sub.done ? 'subitem-checked' : 'text-[#d0d0d7] group-hover:text-white'
+                } transition">
+                  ${formatRichText(sub.text)}
+                </span>
+              </label>
+            `
+            )
+            .join('');
+
+          return `
+            <div class="p-4 sm:px-5 sm:py-4 hover:bg-[#26262b]/60 transition">
+              <!-- Desktop Grid Layout -->
+              <div class="hidden md:grid md:grid-cols-12 gap-4 items-start">
+                <div class="col-span-3 flex items-start gap-2.5">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#161618] border border-[#2e2e34] font-mono text-[11px] font-semibold text-[#9b9ba4] shrink-0 mt-0.5">
+                    ${priorityNum}
+                  </span>
+                  <div class="text-sm font-semibold leading-snug ${isComplete ? 'text-[#9b9ba4] line-through' : 'text-white'}">
+                    ${escapeHtml(task.title)}
+                  </div>
+                </div>
+
+                <div class="col-span-1 flex justify-center pt-0.5">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${assigneeClass}">
+                    ${escapeHtml(task.assigned)}
+                  </span>
+                </div>
+
+                <div class="col-span-6 space-y-1.5">
+                  ${subitemsHtml || '<span class="text-xs text-[#6e6e77] italic">No sub-items</span>'}
+                </div>
+
+                <div class="col-span-1 flex justify-center pt-0.5">
+                  ${renderNoteButton('task', task.id, task.notes)}
+                </div>
+
+                <div class="col-span-1 flex justify-end pt-0.5">
+                  <button
+                    onclick="toggleTaskStatus('${escapeHtml(task.id)}')"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${statusClass}"
+                    title="Click to toggle Complete / Pending"
+                  >
+                    ${escapeHtml(task.status)}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Mobile Card Layout -->
+              <div class="md:hidden space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-start gap-2">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#161618] border border-[#2e2e34] font-mono text-[11px] font-semibold text-[#9b9ba4] shrink-0">
+                      ${priorityNum}
+                    </span>
+                    <h3 class="text-sm font-semibold leading-snug ${isComplete ? 'text-[#9b9ba4] line-through' : 'text-white'}">
+                      ${escapeHtml(task.title)}
+                    </h3>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${assigneeClass}">
+                      ${escapeHtml(task.assigned)}
+                    </span>
+                    ${renderNoteButton('task', task.id, task.notes)}
+                  </div>
+                  <button
+                    onclick="toggleTaskStatus('${escapeHtml(task.id)}')"
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${statusClass}"
+                  >
+                    ${escapeHtml(task.status)}
+                  </button>
+                </div>
+
+                <div class="space-y-1.5 pt-1 border-t border-[#2e2e34]/60">
+                  ${subitemsHtml}
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderLodgement() {
+      const container = document.getElementById('lodgement-container');
+      if (!container) return;
+
+      container.innerHTML = LODGEMENT_SECTIONS.map((sec) => {
+        const doneCount = sec.steps.filter((st) => Boolean(state.lodgementChecks[st.id])).length;
+        const stepsHtml = sec.steps
+          .map((st, idx) => {
+            const checked = Boolean(state.lodgementChecks[st.id]);
+            return `
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-[#161618]/80 hover:bg-[#161618] border border-[#2e2e34]/80 cursor-pointer transition select-none">
+                <input
+                  type="checkbox"
+                  ${checked ? 'checked' : ''}
+                  onchange="toggleLodgementStep('${escapeHtml(st.id)}')"
+                  class="mt-0.5 w-4 h-4 rounded border-[#3e3e46] bg-[#1f1f23] text-[#2f81f7] focus:ring-0 focus:ring-offset-0 cursor-pointer shrink-0"
+                />
+                <div class="space-y-1 min-w-0">
+                  <div class="text-xs sm:text-[13px] font-semibold ${checked ? 'line-through text-[#6e6e77]' : 'text-white'}">
+                    ${idx + 1}. ${escapeHtml(st.heading)}
+                  </div>
+                  <p class="text-xs leading-relaxed ${checked ? 'line-through text-[#585860]' : 'text-[#9b9ba4]'}">
+                    ${escapeHtml(st.body)}
+                  </p>
+                </div>
+              </label>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="bg-[#1f1f23] border border-[#2e2e34] rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xl">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${sec.badgeClass}">
+                  ${escapeHtml(sec.badge)}
+                </span>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-[11px] text-[#9b9ba4]">${doneCount}/${sec.steps.length}</span>
+                  ${renderNoteButton('section', sec.id, state.sectionNotes[sec.id])}
+                </div>
+              </div>
+
+              <h3 class="text-base font-bold text-white leading-snug">
+                ${escapeHtml(sec.title)}
+              </h3>
+
+              <div class="space-y-2.5">
+                ${stepsHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateFilterPillsUI() {
+      document.querySelectorAll('.view-tab').forEach((btn) => {
+        const active = btn.id === `tab-${state.view}`;
+        btn.className = active
+          ? 'view-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#2f81f7] text-white shadow transition-all'
+          : 'view-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-[#9b9ba4] hover:text-white transition-all';
+      });
+
+      document.querySelectorAll('.assignee-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-filter-assignee') === state.assigneeFilter;
+        btn.className = active
+          ? 'assignee-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#26262b] text-white border border-[#3e3e46] transition'
+          : 'assignee-btn px-2.5 py-1 rounded-lg text-xs font-medium text-[#9b9ba4] hover:text-white transition';
+      });
+
+      document.querySelectorAll('.status-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-filter-status') === state.statusFilter;
+        btn.className = active
+          ? 'status-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#26262b] text-white border border-[#3e3e46] transition'
+          : 'status-btn px-2.5 py-1 rounded-lg text-xs font-medium text-[#9b9ba4] hover:text-white transition';
+      });
+
+      const secRoadmap = document.getElementById('section-roadmap');
+      const secLodgement = document.getElementById('section-lodgement');
+      if (secRoadmap && secLodgement) {
+        secRoadmap.classList.toggle('hidden', state.view === 'lodgement');
+        secLodgement.classList.toggle('hidden', state.view === 'roadmap');
+      }
+    }
+
+    function renderAll() {
+      updateFilterPillsUI();
+      updateProgressUI();
+      renderTasks();
+      renderLodgement();
+      const trnInput = document.getElementById('trn-input');
+      if (trnInput && trnInput.value !== state.trn) {
+        trnInput.value = state.trn;
+      }
+    }
+
+    function setView(viewName) {
+      state.view = viewName;
+      updateFilterPillsUI();
+    }
+
+    function setAssigneeFilter(who) {
+      state.assigneeFilter = who;
+      updateFilterPillsUI();
+      renderTasks();
+    }
+
+    function setStatusFilter(status) {
+      state.statusFilter = status;
+      updateFilterPillsUI();
+      renderTasks();
+    }
+
+    function quickFilterAssignee(who) {
+      state.view = state.view === 'lodgement' ? 'combined' : state.view;
+      state.assigneeFilter = who;
+      updateFilterPillsUI();
+      renderTasks();
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      renderTasks();
+    }
+
+    function clearFilters() {
+      state.assigneeFilter = 'All';
+      state.statusFilter = 'All';
+      state.searchQuery = '';
+      const searchInput = document.getElementById('search-input');
+      if (searchInput) searchInput.value = '';
+      updateFilterPillsUI();
+      renderTasks();
+    }
+
+    function toggleTaskStatus(taskId) {
+      const task = state.tasks.find((t) => t.id === taskId);
+      if (!task) return;
+      task.status = task.status === 'Complete' ? 'Pending' : 'Complete';
+      persistState();
+      updateProgressUI();
+      renderTasks();
+      showToast(`Marked "${task.title.slice(0, 28)}..." as ${task.status}`);
+    }
+
+    function toggleSubitem(taskId, subId) {
+      const task = state.tasks.find((t) => t.id === taskId);
+      if (!task) return;
+      const sub = (task.subitems || []).find((s) => s.id === subId);
+      if (!sub) return;
+      sub.done = !sub.done;
+      persistState();
+      renderTasks();
+    }
+
+    function toggleLodgementStep(stepId) {
+      state.lodgementChecks[stepId] = !state.lodgementChecks[stepId];
+      persistState();
+      updateProgressUI();
+      renderLodgement();
+    }
+
+    function saveTRN(val) {
+      state.trn = val;
+      persistState();
+    }
+
+    function copyTRN() {
+      const input = document.getElementById('trn-input');
+      if (!input || !input.value.trim()) {
+        showToast('Enter a TRN first to copy', 'bg-amber-400');
+        return;
+      }
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('TRN copied to clipboard');
+      } catch (err) {
+        showToast('Select and copy TRN manually', 'bg-amber-400');
+      }
+    }
+
+    function openAddModal() {
+      const modal = document.getElementById('add-modal');
+      const posInput = document.getElementById('new-task-pos');
+      if (posInput) posInput.value = state.tasks.length + 1;
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeAddModal() {
+      const modal = document.getElementById('add-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function submitNewTask() {
+      const titleEl = document.getElementById('new-task-title');
+      const assignedEl = document.getElementById('new-task-assigned');
+      const posEl = document.getElementById('new-task-pos');
+      const detailsEl = document.getElementById('new-task-details');
+
+      const title = (titleEl?.value || '').trim();
+      if (!title) {
+        showToast('Please enter a task title', 'bg-amber-400');
+        return;
+      }
+
+      const assigned = assignedEl?.value || 'Both';
+      const rawLines = (detailsEl?.value || '')
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const newId = `task-custom-${Date.now()}`;
+      const newTask = {
+        id: newId,
+        title,
+        assigned,
+        status: 'Pending',
+        notes: '',
+        subitems: rawLines.map((line, i) => ({
+          id: `${newId}-sub-${i + 1}`,
+          text: line,
+          done: false
+        }))
+      };
+
+      const targetPos = Math.max(1, Math.min(state.tasks.length + 1, parseInt(posEl?.value || '1', 10) || state.tasks.length + 1));
+      state.tasks.splice(targetPos - 1, 0, newTask);
+
+      if (titleEl) titleEl.value = '';
+      if (detailsEl) detailsEl.value = '';
+
+      persistState();
+      closeAddModal();
+      renderAll();
+      showToast('New priority task added');
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('reset-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function confirmReset() {
+      state.tasks = cloneDefaults();
+      state.lodgementChecks = {};
+      state.sectionNotes = { 'sec-1': '', 'sec-2': '', 'sec-3': '' };
+      persistState();
+      closeResetModal();
+      renderAll();
+      showToast('Roadmap reset to defaults');
+    }
+
+    function openNoteModal(kind, id) {
+      activeNoteTarget = { kind, id };
+      const modal = document.getElementById('notes-modal');
+      const badge = document.getElementById('notes-modal-badge');
+      const title = document.getElementById('notes-modal-title');
+      const textarea = document.getElementById('notes-modal-textarea');
+
+      if (!modal || !badge || !title || !textarea) return;
+
+      if (kind === 'task') {
+        const idx = state.tasks.findIndex((t) => t.id === id);
+        const task = state.tasks[idx];
+        if (!task) return;
+        badge.textContent = `Priority #${idx + 1} · ${task.assigned}`;
+        title.textContent = task.title;
+        textarea.value = task.notes || '';
+      } else {
+        const sec = LODGEMENT_SECTIONS.find((s) => s.id === id);
+        if (!sec) return;
+        badge.textContent = sec.badge;
+        title.textContent = sec.title;
+        textarea.value = state.sectionNotes[id] || '';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => textarea.focus(), 30);
+    }
+
+    function handleModalNoteInput(val) {
+      if (!activeNoteTarget) return;
+      if (activeNoteTarget.kind === 'task') {
+        const task = state.tasks.find((t) => t.id === activeNoteTarget.id);
+        if (task) task.notes = val;
+      } else {
+        state.sectionNotes[activeNoteTarget.id] = val;
+      }
+      persistState();
+    }
+
+    function clearModalNote() {
+      const textarea = document.getElementById('notes-modal-textarea');
+      if (textarea) textarea.value = '';
+      handleModalNoteInput('');
+      showToast('Note cleared', 'bg-amber-400');
+    }
+
+    function closeNoteModal() {
+      const modal = document.getElementById('notes-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      activeNoteTarget = null;
+      renderTasks();
+      renderLodgement();
+    }
+
+    function initLockScreen() {
+      const lockScreen = document.getElementById('lock-screen');
+      const input = document.getElementById('lock-passcode-input');
+      if (!lockScreen) return;
+
+      let isUnlocked = false;
+      try {
+        isUnlocked =
+          sessionStorage.getItem(UNLOCK_SESSION_KEY) === '1' ||
+          localStorage.getItem(UNLOCK_REMEMBER_KEY) === '1';
+      } catch (err) {
+        isUnlocked = false;
+      }
+
+      if (isUnlocked) {
+        lockScreen.classList.add('hidden');
+      } else {
+        lockScreen.classList.remove('hidden');
+        if (input) setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function clearLockError() {
+      const errEl = document.getElementById('lock-error');
+      const input = document.getElementById('lock-passcode-input');
+      if (errEl) errEl.classList.add('hidden');
+      if (input) input.classList.remove('border-[#da5b69]');
+    }
+
+    function togglePasscodeVisibility() {
+      const input = document.getElementById('lock-passcode-input');
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+      input.focus();
+    }
+
+    function submitPasscode() {
+      const input = document.getElementById('lock-passcode-input');
+      const errEl = document.getElementById('lock-error');
+      const rememberEl = document.getElementById('lock-remember-checkbox');
+      const lockScreen = document.getElementById('lock-screen');
+      if (!input || !lockScreen) return;
+
+      if (input.value.trim() === APP_PASSCODE) {
+        try {
+          sessionStorage.setItem(UNLOCK_SESSION_KEY, '1');
+          if (rememberEl && rememberEl.checked) {
+            localStorage.setItem(UNLOCK_REMEMBER_KEY, '1');
+          } else {
+            localStorage.removeItem(UNLOCK_REMEMBER_KEY);
+          }
+        } catch (err) {
+          // Ignore storage restrictions
+        }
+        input.value = '';
+        clearLockError();
+        lockScreen.classList.add('hidden');
+        showToast('Workspace unlocked');
+      } else {
+        if (errEl) errEl.classList.remove('hidden');
+        input.classList.add('border-[#da5b69]');
+        input.select();
+      }
+    }
+
+    function lockApp() {
+      const lockScreen = document.getElementById('lock-screen');
+      const input = document.getElementById('lock-passcode-input');
+      try {
+        sessionStorage.removeItem(UNLOCK_SESSION_KEY);
+        localStorage.removeItem(UNLOCK_REMEMBER_KEY);
+      } catch (err) {
+        // Ignore storage restrictions
+      }
+      if (input) {
+        input.value = '';
+        input.type = 'password';
+      }
+      clearLockError();
+      if (lockScreen) {
+        lockScreen.classList.remove('hidden');
+        if (input) setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeNoteModal();
+        closeAddModal();
+        closeResetModal();
+      }
+    });
+
+    window.setView = setView;
+    window.setAssigneeFilter = setAssigneeFilter;
+    window.setStatusFilter = setStatusFilter;
+    window.quickFilterAssignee = quickFilterAssignee;
+    window.handleSearch = handleSearch;
+    window.clearFilters = clearFilters;
+    window.toggleTaskStatus = toggleTaskStatus;
+    window.toggleSubitem = toggleSubitem;
+    window.toggleLodgementStep = toggleLodgementStep;
+    window.saveTRN = saveTRN;
+    window.copyTRN = copyTRN;
+    window.openAddModal = openAddModal;
+    window.closeAddModal = closeAddModal;
+    window.submitNewTask = submitNewTask;
+    window.openResetModal = openResetModal;
+    window.closeResetModal = closeResetModal;
+    window.confirmReset = confirmReset;
+    window.openNoteModal = openNoteModal;
+    window.handleModalNoteInput = handleModalNoteInput;
+    window.clearModalNote = clearModalNote;
+    window.closeNoteModal = closeNoteModal;
+    window.submitPasscode = submitPasscode;
+    window.clearLockError = clearLockError;
+    window.togglePasscodeVisibility = togglePasscodeVisibility;
+    window.lockApp = lockApp;
+
+    window.onload = function () {
+      initLockScreen();
+      loadState();
+      renderAll();
+      initCloudSync();
+    };
+  </script>
+</body>
+</html>
