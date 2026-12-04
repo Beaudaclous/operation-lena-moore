@@ -422,7 +422,7 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-[#9b9ba4] mb-1">Task Title</label>
-          <input id="new-task-title" type="text" placeholder="e.g., Book NAATI translator for Russian birth certificates" class="w-full px-3.5 py-2 rounded-xl bg-[#161618] border border-[#2e2e34] text-sm text-white placeholder-[#6e6e77] focus:outline-none focus:border-[#2f81f7]" />
+          <input id="new-task-title" type="text" placeholder="e.g., Book professional translator for Russian birth certificates" class="w-full px-3.5 py-2 rounded-xl bg-[#161618] border border-[#2e2e34] text-sm text-white placeholder-[#6e6e77] focus:outline-none focus:border-[#2f81f7]" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -552,7 +552,7 @@
         subitems: [
           {
             id: 't2-1',
-            text: 'Rule: Every Russian-language document must be scanned in colour alongside an official NAATI-certified English translation.',
+            text: "Translation Rules: In Russia, NAATI is NOT required—use any qualified translator or licensed bureau (бюро переводов), provided each English translation includes their signature/stamp plus 4 details in English: full name, address, phone number, and Russian-to-English qualifications/experience. (NAATI certification is only required if translated in Australia.) No self- or family-translations; upload clear colour scans of both the Russian original and English translation (notarized copies aren't needed).",
             done: false
           },
           {
@@ -562,17 +562,17 @@
           },
           {
             id: 't2-3',
-            text: "Gather official birth certificates (showing both parents' names) for yourself and both children + NAATI English translations.",
+            text: "Gather official birth certificates (showing both parents' names) for yourself and both children + certified English translations.",
             done: false
           },
           {
             id: 't2-4',
-            text: 'Scan your Russian internal passport (bio-data, marital status, and children pages) + NAATI translation.',
+            text: 'Scan your Russian internal passport (bio-data, marital status, and children pages) + certified English translation.',
             done: false
           },
           {
             id: 't2-5',
-            text: 'Gather divorce certificate(s) and any marriage/name-change certificates linking your maiden name to your current surname + NAATI translations.',
+            text: 'Gather divorce certificate(s) and any marriage/name-change certificates linking your maiden name to your current surname + certified English translations.',
             done: false
           },
           {
@@ -591,12 +591,12 @@
         subitems: [
           {
             id: 't3-1',
-            text: "Option A (Father Cooperates): Have the children's biological father complete and sign Form 1229 (Consent to grant an Australian visa to a child under the age of 18) permitting permanent migration to Australia, accompanied by a notarized/certified copy of his passport or Russian internal ID showing his signature (+ NAATI translation).",
+            text: "Option A (Father Cooperates): Have the children's biological father complete and sign Form 1229 (Consent to grant an Australian visa to a child under the age of 18) permitting permanent migration to Australia, accompanied by a notarized/certified copy of his passport or Russian internal ID showing his signature (+ certified English translation).",
             done: false
           },
           {
             id: 't3-2',
-            text: 'Option B (Sole Custody / Uninvolved Father): Provide a formal Russian court order explicitly authorizing permanent relocation/removal of the children from Russia (or terminating parental rights) + NAATI translation.',
+            text: 'Option B (Sole Custody / Uninvolved Father): Provide a formal Russian court order explicitly authorizing permanent relocation/removal of the children from Russia (or terminating parental rights) + certified English translation.',
             done: false
           }
         ]
@@ -610,7 +610,7 @@
         subitems: [
           {
             id: 't4-1',
-            text: 'Write and sign your personal relationship statement (in English, or in Russian with a NAATI translation) aligning with the shared timeline—covering how you both met, your previous visit to Australia, your engagement, and your plans with the children in Port Macquarie.',
+            text: 'Write and sign your personal relationship statement (in English, or in Russian with a certified English translation) aligning with the shared timeline—covering how you both met, your previous visit to Australia, your engagement, and your plans with the children in Port Macquarie.',
             done: false
           }
         ]
@@ -624,7 +624,7 @@
         subitems: [
           {
             id: 't5-1',
-            text: "Have 1 close friend or relative in St. Petersburg (18+) complete Form 888 (in English, or in Russian with a NAATI translation) with a colour copy of their Russian passport/ID—stating honestly that they haven't met your partner yet, explaining how they know of your relationship, and noting they will meet during the June–August 2027 trip.",
+            text: "Have 1 close friend or relative in St. Petersburg (18+) complete Form 888 (in English, or in Russian with a certified English translation) with a colour copy of their Russian passport/ID—stating honestly that they haven't met your partner yet, explaining how they know of your relationship, and noting they will meet during the June–August 2027 trip.",
             done: false
           }
         ]
@@ -848,7 +848,7 @@
           },
           {
             id: 't16-2',
-            text: 'Visit to Russia (Mid-June – Mid-August 2027, during Russian summer school break through 31 August): Meet family; save Russian migration registration and family photos; upload 2 new in-person Form 888s from family/friends (with NAATI translations if written in Russian).',
+            text: 'Visit to Russia (Mid-June – Mid-August 2027, during Russian summer school break through 31 August): Meet family; save Russian migration registration and family photos; upload 2 new in-person Form 888s from family/friends (with certified English translations if written in Russian).',
             done: false
           }
         ]
@@ -976,7 +976,7 @@
           {
             id: 's1-6',
             heading: 'Upload All Supporting PDFs (Same Day)',
-            body: "Click View details → Attach documents inside your submitted application and upload all prepared colour scans and NAATI-certified English translations: passports, birth certificates, internal Russian passport pages, divorce/name-change certificates, passport headshots (for yourself and both kids), custody/migration consent (Form 1229 + notarized father ID/passport or Russian court order), your signed relationship statement, initial Form 888 + witness ID, proof of meeting in person, chronological photo timeline (15–20 photos), chat/call screenshots, and the celebrant's signed NOIM letter."
+            body: "Click View details → Attach documents inside your submitted application and upload all prepared colour scans and certified English translations (each listing in English the translator's full name, physical address, phone number, qualifications, and signature/stamp—or NAATI-certified if translated inside Australia): passports, birth certificates, internal Russian passport pages, divorce/name-change certificates, passport headshots (for yourself and both kids), custody/migration consent (Form 1229 + notarized father ID/passport or Russian court order), your signed relationship statement, initial Form 888 + witness ID, proof of meeting in person, chronological photo timeline (15–20 photos), chat/call screenshots, and the celebrant's signed NOIM letter."
           }
         ]
       },
@@ -1112,13 +1112,23 @@
 
     function sanitizeTasks(rawTasks) {
       const removedSubIds = new Set(['t1-2', 't1-3', 't1-4', 't1-5', 't1-6']);
+      const defaultSubTextById = {};
+      DEFAULT_TASKS.forEach((dt) => {
+        (dt.subitems || []).forEach((ds) => {
+          defaultSubTextById[ds.id] = ds.text;
+        });
+      });
+
       return rawTasks
         .filter((t) => t.id !== 'task-21')
-        .map((t) =>
-          t.id === 'task-1'
-            ? { ...t, subitems: (t.subitems || []).filter((s) => !removedSubIds.has(s.id)) }
-            : t
-        );
+        .map((t) => {
+          const cleanedSubs = (t.subitems || [])
+            .filter((s) => !(t.id === 'task-1' && removedSubIds.has(s.id)))
+            .map((s) =>
+              defaultSubTextById[s.id] ? { ...s, text: defaultSubTextById[s.id] } : s
+            );
+          return { ...t, subitems: cleanedSubs };
+        });
     }
 
     function applyPayloadData(saved) {
