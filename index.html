@@ -105,6 +105,14 @@
       text-decoration: line-through;
       color: #6e6e77;
     }
+
+    @keyframes vaultPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.35); }
+      50% { transform: scale(1.04); box-shadow: 0 0 16px 2px rgba(251, 191, 36, 0.45); }
+    }
+    .vault-ready-pulse {
+      animation: vaultPulse 2s infinite ease-in-out;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-[#161618] text-[#ebebef] selection:bg-[#2f81f7]/30 selection:text-white">
@@ -260,7 +268,99 @@
   </header>
 
   <!-- Main Workspace Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-10">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== VISA STAMINA & MYSTERY REWARD VAULT ==================== -->
+    <section id="section-rewards" class="bg-[#1f1f23] border border-[#2e2e34] rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <!-- Left: Progressive Depleting & Replenishable Power Bar -->
+        <div class="lg:col-span-5 bg-[#161618] border border-[#2e2e34] rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="energy-icon" class="text-sm">⚡</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-white">Visa Stamina Bar</span>
+              <span id="energy-pct-badge" class="font-mono text-xs font-bold text-emerald-400">100%</span>
+            </div>
+            <button
+              onclick="toggleRechargeMenu()"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-[11px] font-semibold text-emerald-300 transition"
+              title="Log a relaxing self-care activity to replenish stamina"
+            >
+              <span>+ Recharge</span>
+            </button>
+          </div>
+
+          <!-- Energy Meter -->
+          <div class="w-full h-3 bg-[#26262b] rounded-full overflow-hidden border border-[#2e2e34] p-0.5">
+            <div
+              id="energy-bar-fill"
+              class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500"
+              style="width: 100%"
+            ></div>
+          </div>
+
+          <!-- Real-Life Self-Care Suggestion Banner -->
+          <div id="self-care-banner" class="flex items-start gap-2 pt-0.5 text-[11px] leading-relaxed text-[#9b9ba4]">
+            <span class="text-amber-300 shrink-0 mt-0.5">🌿</span>
+            <span id="self-care-text">Full stamina! Checking off visa tasks drains energy—take real-life self-care breaks to recharge.</span>
+          </div>
+
+          <!-- Quick Relaxing Activity Replenish Buttons (Expandable) -->
+          <div id="recharge-drawer" class="hidden pt-2 border-t border-[#2e2e34] space-y-2">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-[#6e6e77]">
+              Tap a real-life relaxing activity to replenish energy:
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="replenishEnergy(25, 'Hot bubble bath / long shower')" class="px-2.5 py-1 rounded-lg bg-[#1f1f23] hover:bg-[#26262b] border border-[#2e2e34] text-[11px] text-[#ebebef] transition">
+                🛁 Bubble Bath (+25%)
+              </button>
+              <button onclick="replenishEnergy(15, 'Sweet treat / coffee break')" class="px-2.5 py-1 rounded-lg bg-[#1f1f23] hover:bg-[#26262b] border border-[#2e2e34] text-[11px] text-[#ebebef] transition">
+                🍦 Sweet Treat (+15%)
+              </button>
+              <button onclick="replenishEnergy(20, 'Phone-free walk / gym session')" class="px-2.5 py-1 rounded-lg bg-[#1f1f23] hover:bg-[#26262b] border border-[#2e2e34] text-[11px] text-[#ebebef] transition">
+                🚶 Sunset Walk / Gym (+20%)
+              </button>
+              <button onclick="replenishEnergy(25, 'No-visa-talk video date')" class="px-2.5 py-1 rounded-lg bg-[#1f1f23] hover:bg-[#26262b] border border-[#2e2e34] text-[11px] text-[#ebebef] transition">
+                🍷 No-Visa Date (+25%)
+              </button>
+              <button onclick="replenishEnergy(30, 'Full rest & early sleep')" class="px-2.5 py-1 rounded-lg bg-[#1f1f23] hover:bg-[#26262b] border border-[#2e2e34] text-[11px] text-[#ebebef] transition">
+                😴 Full Rest (+30%)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Colour-Shifting Padlocks & Mystery Reward Boxes -->
+        <div class="lg:col-span-7 bg-[#161618] border border-[#2e2e34] rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-white">Mystery Reward Vaults</span>
+                <span id="vault-summary-badge" class="px-2 py-0.5 rounded-full bg-[#2f81f7]/15 border border-[#2f81f7]/30 font-mono text-[10px] font-semibold text-[#79c0ff]">
+                  0 / 6 Unlocked
+                </span>
+              </div>
+              <p class="text-[11px] text-[#6e6e77] mt-0.5">
+                Padlocks shift colour (<span class="text-[#9b9ba4]">Slate</span> → <span class="text-[#79c0ff]">Blue</span> → <span class="text-amber-300">Gold</span>) as you near each milestone.
+              </p>
+            </div>
+
+            <button
+              onclick="openRewardPoolModal()"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1f1f23] hover:bg-[#26262b] border border-[#2e2e34] text-[11px] font-semibold text-[#c297ff] hover:text-white transition"
+            >
+              <span>🎁 Possibilities Pool</span>
+              <span id="pool-count-pill" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-white/5 text-[#9b9ba4]">12</span>
+            </button>
+          </div>
+
+          <!-- 6 Progressive Padlock Slots -->
+          <div id="padlocks-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-0.5">
+            <!-- Rendered dynamically by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- ==================== SECTION 1: PRIORITY ROADMAP ==================== -->
     <section id="section-roadmap" class="space-y-4">
@@ -404,8 +504,88 @@
   <!-- Footer -->
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-6 border-t border-[#2e2e34]/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6e6e77]">
     <div>OPERATION LENA MOORE · Subclass 300 → Subclass 820/801 Relocation & Visa Tracker</div>
-    <div>All checkboxes, status toggles & TRN notes auto-save locally in your browser.</div>
+    <div>All checkboxes, status toggles, rewards & TRN notes sync live via Supabase.</div>
   </footer>
+
+  <!-- ==================== MYSTERY BOX UNBOX / REWARD REVEAL MODAL ==================== -->
+  <div id="vault-modal" onclick="if (event.target === this) closeVaultModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#1f1f23] border border-[#2e2e34] rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4 text-center">
+      <div class="flex items-center justify-between text-left">
+        <span id="vault-modal-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-[11px] font-semibold text-amber-300">
+          Milestone Vault
+        </span>
+        <button onclick="closeVaultModal()" class="text-[#9b9ba4] hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="vault-modal-body" class="space-y-4 py-2">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== REWARD POSSIBILITIES POOL MODAL ==================== -->
+  <div id="pool-modal" onclick="if (event.target === this) closeRewardPoolModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#1f1f23] border border-[#2e2e34] rounded-2xl w-full max-w-xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-md bg-[#6e40c9]/20 border border-[#a371f7]/35 text-[10px] font-semibold uppercase tracking-wider text-[#c297ff] mb-1">
+            Australia ↔ Russia Reward Deck
+          </span>
+          <h3 class="text-base font-bold text-white">Mystery Box Possibilities Pool</h3>
+          <p class="text-xs text-[#9b9ba4] mt-0.5">
+            Every unlocked padlock draws randomly from this list. Add your own playful, romantic, or self-care rewards below!
+          </p>
+        </div>
+        <button onclick="closeRewardPoolModal()" class="text-[#9b9ba4] hover:text-white p-1 rounded-lg shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Add New Possibility Form -->
+      <div class="bg-[#161618] border border-[#2e2e34] rounded-xl p-3 space-y-2 shrink-0">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <select id="new-reward-category" class="px-2.5 py-2 rounded-lg bg-[#1f1f23] border border-[#2e2e34] text-xs text-white focus:outline-none focus:border-[#a371f7]">
+            <option value="For Beau">For Beau (AU)</option>
+            <option value="For Lena">For Lena (RU)</option>
+            <option value="Joint Date">Joint (AU ↔ RU)</option>
+            <option value="Self-Care">Real-Life Self-Care</option>
+          </select>
+          <input
+            id="new-reward-text"
+            type="text"
+            placeholder="e.g., Lena sends a cheeky 'Well Done' sign photo..."
+            onkeydown="if (event.key === 'Enter') addRewardPossibility()"
+            class="sm:col-span-2 px-3 py-2 rounded-lg bg-[#1f1f23] border border-[#2e2e34] text-xs text-white placeholder-[#6e6e77] focus:outline-none focus:border-[#a371f7]"
+          />
+        </div>
+        <div class="flex justify-end">
+          <button onclick="addRewardPossibility()" class="px-3 py-1.5 rounded-lg bg-[#6e40c9] hover:bg-[#7c4dff] text-xs font-semibold text-white transition">
+            + Add to Mystery Pool
+          </button>
+        </div>
+      </div>
+
+      <!-- List of Active Possibilities -->
+      <div id="pool-list-container" class="space-y-2 overflow-y-auto pr-1 flex-1">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-[#2e2e34] shrink-0">
+        <button onclick="resetRewardPoolDefaults()" class="text-[11px] text-[#9b9ba4] hover:text-white underline">
+          Restore Default Rewards
+        </button>
+        <button onclick="closeRewardPoolModal()" class="px-4 py-1.5 rounded-xl bg-[#2f81f7] hover:bg-[#388bfd] text-xs font-semibold text-white transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== ADD TASK MODAL ==================== -->
   <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
@@ -552,27 +732,27 @@
         subitems: [
           {
             id: 't2-1',
-            text: "Translation Rules: In Russia, NAATI is NOT required—use any qualified translator or licensed bureau (бюро переводов), provided each English translation includes their signature/stamp plus 4 details in English: full name, address, phone number, and Russian-to-English qualifications/experience. (NAATI certification is only required if translated in Australia.) No self- or family-translations; upload clear colour scans of both the Russian original and English translation (notarized copies aren't needed).",
+            text: "Split Translation Strategy (Avoid Paying Twice): Send Beau high-res colour scans of your 3 marriage documents (birth certificate, divorce certificate, and marriage/name-change extract) so Beau can order Australian NAATI-certified PDFs once—covering BOTH the marriage celebrant and ImmiAccount. For all remaining visa-only documents, use a qualified Russian translator/bureau (бюро переводов) with signature/stamp + 4 details in English (full name, address, phone, qualifications/experience). No self- or family-translations; upload clear colour scans of both originals and translations.",
             done: false
           },
           {
             id: 't2-2',
-            text: 'Scan colour copies of current international passports (bio-data pages) for yourself and both children.',
+            text: 'Scan colour copies of current international passports (bio-data pages) for yourself and both children (and send Beau the exact Latin spelling of your name).',
             done: false
           },
           {
             id: 't2-3',
-            text: "Gather official birth certificates (showing both parents' names) for yourself and both children + certified English translations.",
+            text: "Gather official birth certificates (showing both parents' names): send a high-res colour scan of yours to Beau for NAATI translation, and get local English translations in Russia for both children's birth certificates.",
             done: false
           },
           {
             id: 't2-4',
-            text: 'Scan your Russian internal passport (bio-data, marital status, and children pages) + certified English translation.',
+            text: 'Scan your Russian internal passport (bio-data, marital status, and children pages) + local Russian-bureau English translation.',
             done: false
           },
           {
             id: 't2-5',
-            text: 'Gather divorce certificate(s) and any marriage/name-change certificates linking your maiden name to your current surname + certified English translations.',
+            text: 'Gather your divorce certificate and ZAGS marriage/name-change extract (Справка о заключении брака, Form № 28) linking your maiden name to your current surname—send high-res colour scans to Beau for NAATI translation.',
             done: false
           },
           {
@@ -638,16 +818,21 @@
         subitems: [
           {
             id: 't6-1',
-            text: 'Book an Australian Marriage Celebrant & Lodge Your NOIM: Contact a registered marriage celebrant and explain it is for a Prospective Marriage Visa (Subclass 300).',
+            text: 'Order Australian NAATI Translations (From Lena’s Scans): Email high-res colour scans of Lena’s birth certificate, divorce certificate, and marriage/name-change extract to an Australian NAATI translator (matching her international passport spelling) so one NAATI PDF set covers both the celebrant and the visa.',
             done: false
           },
           {
             id: 't6-2',
-            text: 'Complete and sign the Notice of Intended Marriage (NOIM)—valid for 18 months, and only your signature is required while Lena is overseas (she signs it in front of the celebrant once she arrives in Australia).',
+            text: 'Book an Australian Marriage Celebrant & Gather Lena’s NOIM Details: Collect Lena’s full legal name (with patronymic), parents’ full names (including mother’s maiden name), divorce date/place, and digital scans of her passport + NAATI marriage docs (celebrant will also email Lena to confirm consent).',
             done: false
           },
           {
             id: 't6-3',
+            text: 'Complete & Sign the Notice of Intended Marriage (NOIM): Valid for 18 months—only your signature is needed while Lena is in Russia (she brings physical originals and signs in front of the celebrant upon arriving in Australia).',
+            done: false
+          },
+          {
+            id: 't6-4',
             text: "Get a signed, dated letter on the celebrant's letterhead confirming the NOIM is lodged and stating your intended wedding date/range.",
             done: false
           }
@@ -976,7 +1161,7 @@
           {
             id: 's1-6',
             heading: 'Upload All Supporting PDFs (Same Day)',
-            body: "Click View details → Attach documents inside your submitted application and upload all prepared colour scans and certified English translations (each listing in English the translator's full name, physical address, phone number, qualifications, and signature/stamp—or NAATI-certified if translated inside Australia): passports, birth certificates, internal Russian passport pages, divorce/name-change certificates, passport headshots (for yourself and both kids), custody/migration consent (Form 1229 + notarized father ID/passport or Russian court order), your signed relationship statement, initial Form 888 + witness ID, proof of meeting in person, chronological photo timeline (15–20 photos), chat/call screenshots, and the celebrant's signed NOIM letter."
+            body: "Click View details → Attach documents inside your submitted application and upload all prepared colour scans alongside your Australian NAATI PDFs (for Lena's birth, divorce, and name-linking certificates) and Russian-bureau English translations (each listing in English the translator's full name, physical address, phone number, qualifications, and signature/stamp): passports, birth certificates, internal Russian passport pages, divorce/name-change certificates, passport headshots (for yourself and both kids), custody/migration consent (Form 1229 + notarized father ID/passport or Russian court order), your signed relationship statement, initial Form 888 + witness ID, proof of meeting in person, chronological photo timeline (15–20 photos), chat/call screenshots, and the celebrant's signed NOIM letter."
           }
         ]
       },
@@ -1048,16 +1233,77 @@
       lodgementChecks: {},
       sectionNotes: { 'sec-1': '', 'sec-2': '', 'sec-3': '' },
       trn: '',
+      gamification: null,
       view: 'combined',
       assigneeFilter: 'All',
       statusFilter: 'All',
       searchQuery: ''
     };
 
+    const VAULT_MILESTONES = [
+      { id: 'vault-1', label: 'First Spark', targetTasks: 2, bonusTaskId: null, hint: 'Complete 2 priority tasks' },
+      { id: 'vault-2', label: 'NOIM & Docs', targetTasks: 5, bonusTaskId: 'task-6', hint: 'Complete 5 tasks (or finish NOIM)' },
+      { id: 'vault-3', label: 'Evidence Locked', targetTasks: 8, bonusTaskId: 'task-12', hint: 'Complete 8 priority tasks' },
+      { id: 'vault-4', label: 'Lodgement Day', targetTasks: 12, bonusTaskId: 'task-13', hint: 'Complete 12 priority tasks' },
+      { id: 'vault-5', label: '2027 Reunions', targetTasks: 16, bonusTaskId: 'task-16', hint: 'Complete 16 priority tasks' },
+      { id: 'vault-6', label: 'Aussie Wedding', targetTasks: 20, bonusTaskId: 'task-19', hint: 'Complete all 20 priority tasks' }
+    ];
+
+    const DEFAULT_REWARD_POOL = [
+      { id: 'rw-1', category: 'For Beau', text: 'Cheeky Photo Drop: Lena sends a photo in a bra holding a sign saying "WELL DONE, HANDSOME — ONE STEP CLOSER TO AUSSIE LIFE"' },
+      { id: 'rw-2', category: 'Joint Date', text: 'Simultaneous Ice Cream Date: Both of you buy your favourite ice cream (Australia & St. Petersburg) and eat it together on a video call' },
+      { id: 'rw-3', category: 'For Lena', text: 'Beau Victory Selfie: Beau sends a dressed-up or post-gym selfie holding a sign saying "МОЛОДЕЦ ЛЕНА! PROUD OF YOU"' },
+      { id: 'rw-4', category: 'Self-Care', text: 'Hot Bubble Bath & Reset Night: Take a long hot bubble bath or shower with zero visa talk allowed for 24 hours' },
+      { id: 'rw-5', category: 'For Beau', text: 'Midnight Voice Note: Lena sends a 2-minute flirty/sleepy Russian + English voice message sharing her favourite memory of you' },
+      { id: 'rw-6', category: 'For Lena', text: 'St. Petersburg Café Treat: Lena takes a mandatory solo coffee & favourite pastry break in St. Petersburg (no laptops allowed)' },
+      { id: 'rw-7', category: 'Joint Date', text: 'No-Visa Video Dinner Date: Order or cook the same meal, pour a drink, and have a proper date night with a strict ban on ImmiAccount talk' },
+      { id: 'rw-8', category: 'Self-Care', text: 'Guilt-Free Sweet Treat Pass: Go grab gelato, chocolate, or a bakery treat right now—celebrating progress in real life' },
+      { id: 'rw-9', category: 'For Beau', text: 'Handwritten Love Letter Scan: Lena writes a 1-page handwritten note on paper in Russia and sends a high-res photo of it' },
+      { id: 'rw-10', category: 'Joint Date', text: 'Teleparty Movie Night: Watch a movie or show together online—winner of this box picks the title with zero vetoes' },
+      { id: 'rw-11', category: 'Joint Date', text: 'Port Macquarie First-Date Pin: Pick one beach, café, or lookout in Port Macquarie and lock it in as your first official family outing' },
+      { id: 'rw-12', category: 'Joint Date', text: '2027 Reunion Upgrade: Upgrade one dinner or rooftop drink date during your May/June 2027 Sydney or June–August 2027 St. Petersburg trip' }
+    ];
+
+    const SELF_CARE_SUGGESTIONS = [
+      'Take 20 minutes away from screens: make a tea, grab a sweet treat, or step outside into fresh air.',
+      'Your brain has earned a real-life reward—run a hot bubble bath or long shower tonight with zero visa talk.',
+      'Cross-country admin is heavy lifting. Text each other one non-visa thing you are excited to do together in Port Macquarie.',
+      'Treat yourself to an ice cream or favourite café snack today—small wins build big milestones.',
+      'Close the laptop early tonight and get a full night of sleep to recharge your Visa Stamina bar.'
+    ];
+
+    function defaultGamification() {
+      return {
+        energy: 100,
+        openedVaults: {},
+        rewardPool: JSON.parse(JSON.stringify(DEFAULT_REWARD_POOL)),
+        selfCareTip: 'Full stamina! Checking off visa tasks drains energy—take real-life self-care breaks to recharge.'
+      };
+    }
+
+    function ensureGamification() {
+      if (!state.gamification || typeof state.gamification !== 'object') {
+        state.gamification = defaultGamification();
+        return;
+      }
+      if (typeof state.gamification.energy !== 'number') state.gamification.energy = 100;
+      state.gamification.energy = Math.max(0, Math.min(100, state.gamification.energy));
+      if (!state.gamification.openedVaults || typeof state.gamification.openedVaults !== 'object') {
+        state.gamification.openedVaults = {};
+      }
+      if (!Array.isArray(state.gamification.rewardPool) || state.gamification.rewardPool.length === 0) {
+        state.gamification.rewardPool = JSON.parse(JSON.stringify(DEFAULT_REWARD_POOL));
+      }
+      if (typeof state.gamification.selfCareTip !== 'string' || !state.gamification.selfCareTip) {
+        state.gamification.selfCareTip = 'Full stamina! Checking off visa tasks drains energy—take real-life self-care breaks to recharge.';
+      }
+    }
+
     let activeNoteTarget = null;
     let toastTimeout = null;
     let supabaseClient = null;
     let syncSaveTimeout = null;
+    let syncPollInterval = null;
     let lastSyncedJson = '';
     let isApplyingRemote = false;
 
@@ -1112,8 +1358,10 @@
 
     function sanitizeTasks(rawTasks) {
       const removedSubIds = new Set(['t1-2', 't1-3', 't1-4', 't1-5', 't1-6']);
+      const defaultTaskById = {};
       const defaultSubTextById = {};
       DEFAULT_TASKS.forEach((dt) => {
+        defaultTaskById[dt.id] = dt;
         (dt.subitems || []).forEach((ds) => {
           defaultSubTextById[ds.id] = ds.text;
         });
@@ -1127,6 +1375,18 @@
             .map((s) =>
               defaultSubTextById[s.id] ? { ...s, text: defaultSubTextById[s.id] } : s
             );
+
+          // Append any newly introduced default subitems (e.g. t6-4) without disturbing existing ones
+          const defTask = defaultTaskById[t.id];
+          if (defTask && Array.isArray(defTask.subitems)) {
+            const existingIds = new Set(cleanedSubs.map((s) => s.id));
+            defTask.subitems.forEach((ds) => {
+              if (!existingIds.has(ds.id)) {
+                cleanedSubs.push({ ...ds });
+              }
+            });
+          }
+
           return { ...t, subitems: cleanedSubs };
         });
     }
@@ -1141,14 +1401,20 @@
       } else {
         state.tasks = cloneDefaults();
       }
+      state.gamification = saved.gamification && typeof saved.gamification === 'object'
+        ? saved.gamification
+        : defaultGamification();
+      ensureGamification();
     }
 
     function buildSyncPayload() {
+      ensureGamification();
       return {
         tasks: state.tasks,
         lodgementChecks: state.lodgementChecks,
         sectionNotes: state.sectionNotes,
-        trn: state.trn
+        trn: state.trn,
+        gamification: state.gamification
       };
     }
 
@@ -1171,11 +1437,13 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
           state.tasks = cloneDefaults();
+          state.gamification = defaultGamification();
           return;
         }
         applyPayloadData(JSON.parse(raw));
       } catch (err) {
         state.tasks = cloneDefaults();
+        state.gamification = defaultGamification();
       }
     }
 
@@ -1245,6 +1513,17 @@
           saveLocalOnly();
           lastSyncedJson = incomingJson;
           renderAll();
+          if (activeNoteTarget) {
+            const textarea = document.getElementById('notes-modal-textarea');
+            if (textarea && document.activeElement !== textarea) {
+              if (activeNoteTarget.kind === 'task') {
+                const t = state.tasks.find((x) => x.id === activeNoteTarget.id);
+                textarea.value = t ? (t.notes || '') : '';
+              } else {
+                textarea.value = state.sectionNotes[activeNoteTarget.id] || '';
+              }
+            }
+          }
           isApplyingRemote = false;
           if (notifyOnChange) {
             showToast('Synced latest update');
@@ -1259,6 +1538,17 @@
       }
     }
 
+    function canUseRealtimeWebSocket() {
+      try {
+        if (typeof WebSocket === 'undefined') return false;
+        if (['about:', 'blob:', 'data:'].includes(window.location.protocol)) return false;
+        if (window.self !== window.top) return false;
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
     function initCloudSync() {
       if (!window.supabase || !SUPABASE_URL || !SUPABASE_KEY) {
         setSyncBadge('offline', 'Local Only');
@@ -1268,44 +1558,53 @@
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         pullStateFromCloud(false);
 
-        supabaseClient
-          .channel('app_sync_channel')
-          .on(
-            'postgres_changes',
-            {
-              event: '*',
-              schema: 'public',
-              table: 'app_sync',
-              filter: `id=eq.${SYNC_ROW_ID}`
-            },
-            (payload) => {
-              if (!payload.new || !payload.new.data) return;
-              const incomingJson = JSON.stringify(payload.new.data);
-              if (incomingJson === lastSyncedJson || incomingJson === JSON.stringify(buildSyncPayload())) {
-                return;
-              }
-              isApplyingRemote = true;
-              applyPayloadData(payload.new.data);
-              saveLocalOnly();
-              lastSyncedJson = incomingJson;
-              renderAll();
-              if (activeNoteTarget) {
-                const textarea = document.getElementById('notes-modal-textarea');
-                if (textarea && document.activeElement !== textarea) {
-                  if (activeNoteTarget.kind === 'task') {
-                    const t = state.tasks.find((x) => x.id === activeNoteTarget.id);
-                    textarea.value = t ? (t.notes || '') : '';
-                  } else {
-                    textarea.value = state.sectionNotes[activeNoteTarget.id] || '';
+        if (canUseRealtimeWebSocket()) {
+          supabaseClient
+            .channel('app_sync_channel')
+            .on(
+              'postgres_changes',
+              {
+                event: '*',
+                schema: 'public',
+                table: 'app_sync',
+                filter: `id=eq.${SYNC_ROW_ID}`
+              },
+              (payload) => {
+                if (!payload.new || !payload.new.data) return;
+                const incomingJson = JSON.stringify(payload.new.data);
+                if (incomingJson === lastSyncedJson || incomingJson === JSON.stringify(buildSyncPayload())) {
+                  return;
+                }
+                isApplyingRemote = true;
+                applyPayloadData(payload.new.data);
+                saveLocalOnly();
+                lastSyncedJson = incomingJson;
+                renderAll();
+                if (activeNoteTarget) {
+                  const textarea = document.getElementById('notes-modal-textarea');
+                  if (textarea && document.activeElement !== textarea) {
+                    if (activeNoteTarget.kind === 'task') {
+                      const t = state.tasks.find((x) => x.id === activeNoteTarget.id);
+                      textarea.value = t ? (t.notes || '') : '';
+                    } else {
+                      textarea.value = state.sectionNotes[activeNoteTarget.id] || '';
+                    }
                   }
                 }
+                isApplyingRemote = false;
+                setSyncBadge('live', 'Live Sync');
+                showToast('Synced update');
               }
-              isApplyingRemote = false;
-              setSyncBadge('live', 'Live Sync');
-              showToast('Synced update');
-            }
-          )
-          .subscribe();
+            )
+            .subscribe();
+        }
+
+        clearInterval(syncPollInterval);
+        syncPollInterval = setInterval(() => {
+          if (document.visibilityState === 'visible' && !syncSaveTimeout) {
+            pullStateFromCloud(true);
+          }
+        }, 8000);
 
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') {
@@ -1315,6 +1614,367 @@
       } catch (err) {
         setSyncBadge('offline', 'Offline · Local');
       }
+    }
+
+    function isVaultUnlocked(vault) {
+      const completedCount = state.tasks.filter((t) => t.status === 'Complete').length;
+      if (completedCount >= vault.targetTasks) return true;
+      if (vault.bonusTaskId) {
+        const bonusTask = state.tasks.find((t) => t.id === vault.bonusTaskId);
+        if (bonusTask && bonusTask.status === 'Complete') return true;
+      }
+      return false;
+    }
+
+    function drainEnergy(amount, triggerSelfCarePrompt = false) {
+      ensureGamification();
+      const prevEnergy = state.gamification.energy;
+      state.gamification.energy = Math.max(0, prevEnergy - amount);
+
+      if (state.gamification.energy <= 40) {
+        const randomTip = SELF_CARE_SUGGESTIONS[Math.floor(Math.random() * SELF_CARE_SUGGESTIONS.length)];
+        state.gamification.selfCareTip = `Low Stamina (${state.gamification.energy}%): ${randomTip}`;
+      } else if (triggerSelfCarePrompt) {
+        const randomTip = SELF_CARE_SUGGESTIONS[Math.floor(Math.random() * SELF_CARE_SUGGESTIONS.length)];
+        state.gamification.selfCareTip = `Self-Care Break Idea: ${randomTip}`;
+      }
+    }
+
+    function replenishEnergy(amount, activityLabel) {
+      ensureGamification();
+      state.gamification.energy = Math.min(100, state.gamification.energy + amount);
+      state.gamification.selfCareTip = `Recharged +${amount}% via ${activityLabel}! Stamina is back up to ${state.gamification.energy}%.`;
+      persistState();
+      renderRewardsPanel();
+      showToast(`+${amount}% Visa Stamina (${activityLabel})`);
+    }
+
+    function toggleRechargeMenu() {
+      const drawer = document.getElementById('recharge-drawer');
+      if (drawer) drawer.classList.toggle('hidden');
+    }
+
+    function renderRewardsPanel() {
+      ensureGamification();
+      const g = state.gamification;
+      const energy = g.energy;
+
+      const pctBadge = document.getElementById('energy-pct-badge');
+      const fill = document.getElementById('energy-bar-fill');
+      const icon = document.getElementById('energy-icon');
+      const selfCareText = document.getElementById('self-care-text');
+
+      if (pctBadge) pctBadge.textContent = `${energy}%`;
+      if (selfCareText) selfCareText.textContent = g.selfCareTip;
+
+      if (fill && pctBadge && icon) {
+        fill.style.width = `${energy}%`;
+        if (energy >= 60) {
+          fill.className = 'h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500';
+          pctBadge.className = 'font-mono text-xs font-bold text-emerald-400';
+          icon.textContent = '⚡';
+        } else if (energy >= 30) {
+          fill.className = 'h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-500';
+          pctBadge.className = 'font-mono text-xs font-bold text-amber-300';
+          icon.textContent = '🔋';
+        } else {
+          fill.className = 'h-full rounded-full bg-gradient-to-r from-rose-600 to-pink-500 transition-all duration-500';
+          pctBadge.className = 'font-mono text-xs font-bold text-[#ff9ba3]';
+          icon.textContent = '🪫';
+        }
+      }
+
+      const poolCountPill = document.getElementById('pool-count-pill');
+      if (poolCountPill) poolCountPill.textContent = String(g.rewardPool.length);
+
+      const completedCount = state.tasks.filter((t) => t.status === 'Complete').length;
+      let unlockedTotal = 0;
+
+      const grid = document.getElementById('padlocks-grid');
+      if (!grid) return;
+
+      grid.innerHTML = VAULT_MILESTONES.map((vault, idx) => {
+        const unlocked = isVaultUnlocked(vault);
+        if (unlocked) unlockedTotal += 1;
+        const openedData = g.openedVaults[vault.id];
+
+        const prevTarget = idx === 0 ? 0 : VAULT_MILESTONES[idx - 1].targetTasks;
+        const span = Math.max(1, vault.targetTasks - prevTarget);
+        const closeness = unlocked
+          ? 1
+          : Math.max(0, Math.min(0.99, (completedCount - prevTarget) / span));
+
+        let cardStyle = 'bg-[#1f1f23] border-[#2e2e34] text-[#6e6e77] hover:border-[#42424a]';
+        let statusTag = `${completedCount}/${vault.targetTasks}`;
+        let lockSvg = `
+          <svg class="w-4 h-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        `;
+
+        if (unlocked && openedData) {
+          cardStyle = 'bg-emerald-500/12 border-emerald-400/45 text-emerald-300 hover:bg-emerald-500/20';
+          statusTag = openedData.claimed ? 'Enjoyed ✓' : 'Revealed';
+          lockSvg = `
+            <svg class="w-4 h-4 mx-auto text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>
+            </svg>
+          `;
+        } else if (unlocked) {
+          cardStyle = 'bg-amber-500/20 border-amber-400 text-amber-200 vault-ready-pulse';
+          statusTag = 'OPEN BOX!';
+          lockSvg = `
+            <svg class="w-4 h-4 mx-auto text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>
+            </svg>
+          `;
+        } else if (closeness >= 0.66) {
+          // Very close: Warm Amber/Gold padlock
+          cardStyle = 'bg-amber-500/10 border-amber-400/45 text-amber-300 hover:bg-amber-500/15';
+          statusTag = `${vault.targetTasks - completedCount} left!`;
+        } else if (closeness >= 0.33) {
+          // Getting warmer: Sky Blue / Violet padlock
+          cardStyle = 'bg-[#2f81f7]/12 border-[#2f81f7]/40 text-[#79c0ff] hover:bg-[#2f81f7]/20';
+          statusTag = `${completedCount}/${vault.targetTasks}`;
+        }
+
+        return `
+          <button
+            onclick="handleVaultClick('${vault.id}')"
+            class="rounded-xl border p-2 text-center transition cursor-pointer flex flex-col justify-between gap-1 ${cardStyle}"
+            title="${escapeHtml(vault.label)} — ${escapeHtml(vault.hint)}"
+          >
+            ${lockSvg}
+            <div class="text-[10px] font-bold truncate leading-tight">${escapeHtml(vault.label)}</div>
+            <div class="font-mono text-[9px] font-semibold opacity-90">${escapeHtml(statusTag)}</div>
+          </button>
+        `;
+      }).join('');
+
+      const summaryBadge = document.getElementById('vault-summary-badge');
+      if (summaryBadge) summaryBadge.textContent = `${unlockedTotal} / ${VAULT_MILESTONES.length} Unlocked`;
+    }
+
+    function handleVaultClick(vaultId) {
+      ensureGamification();
+      const vault = VAULT_MILESTONES.find((v) => v.id === vaultId);
+      if (!vault) return;
+
+      const modal = document.getElementById('vault-modal');
+      const badge = document.getElementById('vault-modal-badge');
+      const body = document.getElementById('vault-modal-body');
+      if (!modal || !badge || !body) return;
+
+      badge.textContent = `${vault.label} · Mystery Vault`;
+      const unlocked = isVaultUnlocked(vault);
+      const openedData = state.gamification.openedVaults[vault.id];
+
+      if (!unlocked) {
+        const completedCount = state.tasks.filter((t) => t.status === 'Complete').length;
+        const remaining = Math.max(1, vault.targetTasks - completedCount);
+        body.innerHTML = `
+          <div class="w-14 h-14 rounded-2xl bg-[#161618] border border-[#2e2e34] text-[#79c0ff] flex items-center justify-center mx-auto">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-base font-bold text-white">Padlock Still Locked</h4>
+            <p class="text-xs text-[#9b9ba4] leading-relaxed">
+              Complete <span class="text-white font-semibold">${remaining} more priority task${remaining === 1 ? '' : 's'}</span> (${escapeHtml(vault.hint)}) to unlock this mystery reward box.
+            </p>
+          </div>
+          <div class="pt-2 flex items-center justify-center gap-2">
+            <button onclick="closeVaultModal(); openRewardPoolModal();" class="px-3.5 py-2 rounded-xl bg-[#161618] hover:bg-[#26262b] border border-[#2e2e34] text-xs font-semibold text-[#c297ff] transition">
+              Edit Reward Possibilities
+            </button>
+            <button onclick="closeVaultModal()" class="px-4 py-2 rounded-xl bg-[#2f81f7] hover:bg-[#388bfd] text-xs font-semibold text-white transition">
+              Got It
+            </button>
+          </div>
+        `;
+      } else if (!openedData) {
+        body.innerHTML = `
+          <div class="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-400 text-amber-300 flex items-center justify-center mx-auto vault-ready-pulse text-2xl">
+            🎁
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-lg font-extrabold text-white">Milestone Reached!</h4>
+            <p class="text-xs text-[#9b9ba4] leading-relaxed">
+              You unlocked <span class="text-amber-300 font-semibold">${escapeHtml(vault.label)}</span>! Tap below to spin your possibilities pool and reveal your random real-life reward.
+            </p>
+          </div>
+          <div class="pt-2">
+            <button onclick="unboxVaultReward('${vault.id}')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-[#161618] font-extrabold text-xs sm:text-sm shadow-lg transition">
+              🎲 Open Mystery Reward Box
+            </button>
+          </div>
+        `;
+      } else {
+        renderOpenedVaultBody(vault, openedData);
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function unboxVaultReward(vaultId) {
+      ensureGamification();
+      const pool = state.gamification.rewardPool;
+      const pick = pool[Math.floor(Math.random() * pool.length)] || DEFAULT_REWARD_POOL[0];
+      const openedData = {
+        rewardText: pick.text,
+        category: pick.category,
+        openedAt: new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }),
+        claimed: false
+      };
+      state.gamification.openedVaults[vaultId] = openedData;
+      persistState();
+      renderRewardsPanel();
+
+      const vault = VAULT_MILESTONES.find((v) => v.id === vaultId);
+      if (vault) renderOpenedVaultBody(vault, openedData);
+      showToast('Mystery Reward Unlocked!');
+    }
+
+    function renderOpenedVaultBody(vault, openedData) {
+      const body = document.getElementById('vault-modal-body');
+      if (!body) return;
+      body.innerHTML = `
+        <div class="text-3xl">🎉</div>
+        <div class="bg-[#161618] border border-emerald-400/40 rounded-2xl p-4 space-y-2 text-left">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
+              ${escapeHtml(openedData.category || 'Reward')}
+            </span>
+            <span class="text-[10px] font-mono text-[#6e6e77]">Unlocked ${escapeHtml(openedData.openedAt || '')}</span>
+          </div>
+          <p class="text-sm font-semibold text-white leading-relaxed">
+            ${escapeHtml(openedData.rewardText)}
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button onclick="unboxVaultReward('${vault.id}')" class="px-3 py-1.5 rounded-xl bg-[#161618] hover:bg-[#26262b] border border-[#2e2e34] text-xs font-medium text-[#9b9ba4] hover:text-white transition">
+            🎲 Re-Roll
+          </button>
+          <button onclick="toggleClaimedVault('${vault.id}')" class="px-4 py-1.5 rounded-xl ${openedData.claimed ? 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300' : 'bg-[#2f81f7] hover:bg-[#388bfd] text-white'} text-xs font-semibold transition">
+            ${openedData.claimed ? 'Enjoyed / Claimed ✓' : 'Mark as Enjoyed ✓'}
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleClaimedVault(vaultId) {
+      ensureGamification();
+      const entry = state.gamification.openedVaults[vaultId];
+      if (!entry) return;
+      entry.claimed = !entry.claimed;
+      persistState();
+      renderRewardsPanel();
+      const vault = VAULT_MILESTONES.find((v) => v.id === vaultId);
+      if (vault) renderOpenedVaultBody(vault, entry);
+    }
+
+    function closeVaultModal() {
+      const modal = document.getElementById('vault-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function openRewardPoolModal() {
+      renderRewardPoolList();
+      const modal = document.getElementById('pool-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeRewardPoolModal() {
+      const modal = document.getElementById('pool-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function renderRewardPoolList() {
+      ensureGamification();
+      const container = document.getElementById('pool-list-container');
+      if (!container) return;
+
+      container.innerHTML = state.gamification.rewardPool
+        .map((item) => {
+          let pillClass = 'pill-both';
+          if (item.category === 'For Beau') pillClass = 'pill-beau';
+          else if (item.category === 'For Lena') pillClass = 'pill-lena';
+          else if (item.category === 'Self-Care') pillClass = 'pill-complete';
+
+          return `
+            <div class="flex items-start justify-between gap-2.5 p-2.5 rounded-xl bg-[#161618] border border-[#2e2e34]">
+              <div class="space-y-1 min-w-0">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${pillClass}">
+                  ${escapeHtml(item.category)}
+                </span>
+                <p class="text-xs text-[#ebebef] leading-relaxed">${escapeHtml(item.text)}</p>
+              </div>
+              <button
+                onclick="removeRewardPossibility('${escapeHtml(item.id)}')"
+                class="text-[#6e6e77] hover:text-[#ff9ba3] p-1 shrink-0 transition"
+                title="Remove from pool"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function addRewardPossibility() {
+      ensureGamification();
+      const catEl = document.getElementById('new-reward-category');
+      const textEl = document.getElementById('new-reward-text');
+      const text = (textEl?.value || '').trim();
+      if (!text) {
+        showToast('Enter a reward idea first', 'bg-amber-400');
+        return;
+      }
+      state.gamification.rewardPool.unshift({
+        id: `rw-custom-${Date.now()}`,
+        category: catEl?.value || 'Joint Date',
+        text
+      });
+      if (textEl) textEl.value = '';
+      persistState();
+      renderRewardPoolList();
+      renderRewardsPanel();
+      showToast('Added to Mystery Reward Pool');
+    }
+
+    function removeRewardPossibility(rewardId) {
+      ensureGamification();
+      if (state.gamification.rewardPool.length <= 1) {
+        showToast('Keep at least 1 reward in the pool', 'bg-amber-400');
+        return;
+      }
+      state.gamification.rewardPool = state.gamification.rewardPool.filter((r) => r.id !== rewardId);
+      persistState();
+      renderRewardPoolList();
+      renderRewardsPanel();
+    }
+
+    function resetRewardPoolDefaults() {
+      ensureGamification();
+      state.gamification.rewardPool = JSON.parse(JSON.stringify(DEFAULT_REWARD_POOL));
+      persistState();
+      renderRewardPoolList();
+      renderRewardsPanel();
+      showToast('Restored default reward pool');
     }
 
     function updateProgressUI() {
@@ -1600,6 +2260,7 @@
     function renderAll() {
       updateFilterPillsUI();
       updateProgressUI();
+      renderRewardsPanel();
       renderTasks();
       renderLodgement();
       const trnInput = document.getElementById('trn-input');
@@ -1650,11 +2311,26 @@
     function toggleTaskStatus(taskId) {
       const task = state.tasks.find((t) => t.id === taskId);
       if (!task) return;
+      const wasUnlockedIds = new Set(VAULT_MILESTONES.filter(isVaultUnlocked).map((v) => v.id));
+
       task.status = task.status === 'Complete' ? 'Pending' : 'Complete';
+      if (task.status === 'Complete') {
+        drainEnergy(14, true);
+      }
+
+      const newlyUnlocked = VAULT_MILESTONES.find((v) => isVaultUnlocked(v) && !wasUnlockedIds.has(v.id));
+
       persistState();
       updateProgressUI();
+      renderRewardsPanel();
       renderTasks();
-      showToast(`Marked "${task.title.slice(0, 28)}..." as ${task.status}`);
+
+      if (newlyUnlocked) {
+        showToast(`🎁 "${newlyUnlocked.label}" Mystery Vault Unlocked!`);
+        handleVaultClick(newlyUnlocked.id);
+      } else {
+        showToast(`Marked "${task.title.slice(0, 26)}..." as ${task.status}`);
+      }
     }
 
     function toggleSubitem(taskId, subId) {
@@ -1663,7 +2339,15 @@
       const sub = (task.subitems || []).find((s) => s.id === subId);
       if (!sub) return;
       sub.done = !sub.done;
+      if (sub.done) {
+        const completedSubs = state.tasks.reduce(
+          (acc, t) => acc + (t.subitems || []).filter((s) => s.done).length,
+          0
+        );
+        drainEnergy(5, completedSubs % 3 === 0);
+      }
       persistState();
+      renderRewardsPanel();
       renderTasks();
     }
 
@@ -1931,6 +2615,8 @@
         closeNoteModal();
         closeAddModal();
         closeResetModal();
+        closeVaultModal();
+        closeRewardPoolModal();
       }
     });
 
@@ -1959,6 +2645,17 @@
     window.clearLockError = clearLockError;
     window.togglePasscodeVisibility = togglePasscodeVisibility;
     window.lockApp = lockApp;
+    window.toggleRechargeMenu = toggleRechargeMenu;
+    window.replenishEnergy = replenishEnergy;
+    window.handleVaultClick = handleVaultClick;
+    window.unboxVaultReward = unboxVaultReward;
+    window.toggleClaimedVault = toggleClaimedVault;
+    window.closeVaultModal = closeVaultModal;
+    window.openRewardPoolModal = openRewardPoolModal;
+    window.closeRewardPoolModal = closeRewardPoolModal;
+    window.addRewardPossibility = addRewardPossibility;
+    window.removeRewardPossibility = removeRewardPossibility;
+    window.resetRewardPoolDefaults = resetRewardPoolDefaults;
 
     window.onload = function () {
       initLockScreen();
